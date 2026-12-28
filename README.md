@@ -60,6 +60,16 @@ python3 -m unittest test_checker.py
   not score depth or spirit. That part still belongs to the writer and the
   reviewer.
 
+## Validation log
+
+- 2026-12-28: validated against three cases (AI-padded, grounded, and
+  3,006 characters against a 1,000 limit) before first release.
+- 2026-12-28: a freshly AI-generated reflection essay (1,443 characters, zero
+  concrete numbers) exposed template patterns the first rule set missed —
+  不僅……更/也 constructions, 以……為核心 parallelism, 逐漸/更加認識
+  phrasing, and verb swaps like 拓展了我的專業視野. Rules generalized;
+  grounded writing still scores zero template hits.
+
 ## Built with AI assistance
 
 Architecture and functional design are the author's, drawn from

@@ -11,6 +11,14 @@ AI_PADDED = (
 
 GROUNDED = "高二那年我帶 6 人小組做專題，3 週內訪談了 42 位使用者，把結案時間從 8 週壓到 5 週。"
 
+# 2026-12-28 驗證真實 AI 生成文後新增的句型：不僅句型、排比、逐漸/更加
+AI_STYLE_V2 = (
+    "這段經歷不僅拓展了我的專業視野，更讓我重新思考專業的意義，"
+    "也培養了我的耐心。我逐漸認識到，唯有以科學為基礎、以關懷為核心，"
+    "才能更加理解這份工作的價值。每一次的觀察、每一次的反思，"
+    "都讓我深刻地認識到成長的重要。"
+)
+
 
 class TestChecker(unittest.TestCase):
     def test_count_chars_ignores_whitespace(self):
@@ -18,6 +26,10 @@ class TestChecker(unittest.TestCase):
 
     def test_template_hits_on_ai_padded_text(self):
         self.assertEqual(sum(template_hits(AI_PADDED).values()), 9)
+
+    def test_template_hits_on_ai_style_v2(self):
+        # 不僅句型、排比、逐漸/更加句型都要抓到，總數須達警告門檻
+        self.assertGreaterEqual(sum(template_hits(AI_STYLE_V2).values()), 8)
 
     def test_no_template_hits_on_grounded_text(self):
         self.assertEqual(sum(template_hits(GROUNDED).values()), 0)
