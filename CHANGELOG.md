@@ -4,6 +4,13 @@ All notable changes to this project are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/);
 versions follow semantic versioning.
 
+## [0.2.1] - 2026-12-28
+
+### Added
+- Architecture diagram in README (Mermaid): data flow, privacy boundary
+  (essay text never leaves the user's device), shared rule set between web
+  and CLI versions, and the validation loop behind rule changes.
+
 ## [0.2.0] - 2026-12-28
 
 ### Changed

@@ -30,6 +30,41 @@ admissions-coaching judgment into checks a student can run before submitting:
 - **Evidence density** — concrete numbers per 1,000 characters. Every claim
   should have evidence standing behind it: a scene, a number, a case.
 
+## Architecture
+
+```mermaid
+flowchart TD
+    User["學生 / 使用者"]
+    subgraph Device["使用者裝置 — 文字不離開這裡"]
+        Web["網頁版 index.html<br/>瀏覽器內執行"]
+        CLI["命令列版 checker.py"]
+        Rules["檢查規則<br/>字數 · 重複詞 · 模板句型 · 證據密度"]
+        Verdict["判讀 + 原文標黃"]
+        Web --> Rules
+        CLI --> Rules
+        Rules --> Verdict
+    end
+    User -->|"貼上備審文字"| Web
+    User -->|"文字檔"| CLI
+    Verdict --> User
+    Pages["GitHub Pages<br/>只送靜態頁面"] -.->|"首次載入"| Web
+```
+
+No server ever sees the essay: GitHub Pages only delivers the static page,
+and every check runs locally. The web and CLI versions share the same rule
+set, so a rule change is validated once and applies to both.
+
+Validation loop — how the rules evolve:
+
+```mermaid
+flowchart LR
+    Cases["真實案例<br/>AI 灌水 / 真人寫法 / 超字數"] --> Validate["作者驗證判讀"]
+    Validate -->|"漏抓或誤判"| Generalize["泛化規則"]
+    Generalize --> Tests["回歸測試"]
+    Tests --> Release["發佈新版<br/>CHANGELOG 記錄"]
+    Release --> Cases
+```
+
 ## Usage
 
 Web version (no install): open `index.html`, paste the essay, set the word
