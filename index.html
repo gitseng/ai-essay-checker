@@ -42,7 +42,7 @@
 <body>
 <main>
   <h1>AI 備審檢查工具</h1>
-  <p class="sub">檢查整份審查資料的文字：自傳、學習歷程自述、多元表現綜整心得等。字數、重複詞、模板反思句型、證據密度。</p>
+  <p class="sub">檢查整份審查資料的文字：自傳、學習歷程自述、多元表現綜整心得等。字數、重複詞、模板反思句型、具體訊號，外加證據對照清單。</p>
   <p class="privacy">全部在你的瀏覽器裡計算，文字不會上傳到任何伺服器。</p>
 
   <section class="card">
@@ -72,14 +72,14 @@
       <button class="primary" id="run" type="button">開始檢查</button>
       <button class="ghost" id="sample" type="button">載入範例（AI 灌水版）</button>
     </div>
-    <p class="hint">經驗標準：自傳建議 1,000–1,200 字；多元表現綜整心得一般大學至多 800 字；學習歷程自述無統一規定，依校系要求。簡章沒有限制也不代表可以無限寫。圖表與附件證據不在檢查範圍，圖不算字數。</p>
+    <p class="hint">經驗標準：自傳建議 1,000–1,200 字；多元表現綜整心得一般大學至多 800 字；學習歷程自述無統一規定，依校系要求。簡章沒有限制也不代表可以無限寫。圖不算字數；證據（照片、證書、證明）在附件裡，工具看不到附件，用下面的證據對照清單盤點主張與證據的對應。</p>
   </section>
 
   <section class="card" id="result">
     <div class="stats">
       <div class="stat"><div class="k">字數（不含空白）</div><div class="v" id="s-chars">–</div><div class="hint" id="s-ratio"></div></div>
       <div class="stat"><div class="k">模板反思句型</div><div class="v" id="s-template">–</div><div class="hint">換個名字也能用的句子</div></div>
-      <div class="stat"><div class="k">證據密度</div><div class="v" id="s-density">–</div><div class="hint">每千字的具體數字訊號</div></div>
+      <div class="stat" id="stat-density"><div class="k">具體訊號</div><div class="v" id="s-density">–</div><div class="hint">每千字的數字訊號（非證據密度）</div></div>
     </div>
 
     <h2>判讀</h2>
@@ -93,6 +93,17 @@
 
     <h2>原文標記（黃色＝模板句型）</h2>
     <div id="preview"></div>
+  </section>
+
+  <section class="card">
+    <h2 style="margin-top:0">證據對照清單</h2>
+    <p class="hint">證據密度是整份審查資料的概念：每個主張，附件裡有沒有對應的照片、證書或第三方證明。工具看不到你的附件，列出來自己盤點，不用上傳檔案。</p>
+    <div id="ev-rows"></div>
+    <div class="row">
+      <button class="ghost" id="ev-add" type="button">＋ 加一列主張</button>
+      <button class="primary" id="ev-run" type="button">盤點證據對照</button>
+    </div>
+    <ul id="ev-result"></ul>
   </section>
 
   <footer>
@@ -156,6 +167,8 @@ function analyze() {
   $("s-ratio").textContent = hasLimit ? "是限制的 " + ratio.toFixed(1) + " 倍" : "無簡章限制，建議 " + preset.low + "–" + preset.high + " 字";
   $("s-template").textContent = hits.length + " 處";
   $("s-template").className = "v " + (hits.length >= 5 ? "warn" : "ok");
+  const checkSignals = $("doctype").value !== "diverse-summary";
+  $("stat-density").style.display = checkSignals ? "" : "none";
   $("s-density").textContent = density;
   $("s-density").className = "v " + (density < 3 ? "warn" : "ok");
 
@@ -176,7 +189,8 @@ function analyze() {
   const heavy = repeats.filter(([,c]) => c >= 6);
   if (heavy.length) notes.push("重複詞過多：" + heavy.map(([w,c]) => w + " " + c + " 次").join("、") + "——同一句型反覆收尾的訊號");
   if (hits.length >= 5) notes.push("模板反思句型 " + hits.length + " 處——換個名字也能用的句子，回到原始素材補上證據再重寫");
-  if (density < 3) notes.push("證據密度低（每千字 " + density + " 個具體數字）——句子後面沒有站著證據");
+  if (checkSignals && density < 3) notes.push("具體訊號少（每千字 " + density + " 個數字）——主張旁邊缺具體的人事時地物，確認審查資料裡有對應證據");
+  if (!checkSignals) notes.push("綜整心得負責綜整與指向證據，不查具體訊號——確認每段經歷在多元表現附件裡都有對應的照片、證書或證明");
   $("verdict").innerHTML = notes.map(n => "<li>" + esc(n) + "</li>").join("");
 
   $("repeats").innerHTML = repeats.map(([w,c]) =>
@@ -211,6 +225,36 @@ document.querySelectorAll('input[name="haslimit"]').forEach(r =>
     $("limit-field").style.display =
       document.querySelector('input[name="haslimit"]:checked').value === "yes" ? "" : "none";
   }));
+
+const EV_TYPES = ["照片", "證書", "第三方證明", "作品/報告", "成績單", "其他"];
+function addEvRow(claim) {
+  const row = document.createElement("div");
+  row.className = "row ev-row";
+  row.innerHTML =
+    '<div class="field" style="flex:1;min-width:180px"><label>主張</label>' +
+    '<input type="text" class="ev-claim" placeholder="例：主導英語話劇" value="' + esc(claim || "") + '" style="padding:9px 10px;border:1px solid var(--line);border-radius:8px;font:inherit"></div>' +
+    '<div class="field"><label>對應證據</label><select class="ev-type" style="padding:9px 10px;border:1px solid var(--line);border-radius:8px;font:inherit">' +
+    EV_TYPES.map(t => '<option>' + t + '</option>').join("") + '</select></div>' +
+    '<div class="field"><label>已附上</label><input type="checkbox" class="ev-attached" style="width:20px;height:20px"></div>';
+  $("ev-rows").appendChild(row);
+}
+addEvRow(""); addEvRow(""); addEvRow("");
+$("ev-add").addEventListener("click", () => addEvRow(""));
+$("ev-run").addEventListener("click", () => {
+  const rows = [...document.querySelectorAll(".ev-row")].map(r => ({
+    claim: r.querySelector(".ev-claim").value.trim(),
+    type: r.querySelector(".ev-type").value,
+    attached: r.querySelector(".ev-attached").checked
+  })).filter(r => r.claim);
+  const out = $("ev-result");
+  if (!rows.length) { out.innerHTML = "<li>先列出你的主張。</li>"; return; }
+  const supported = rows.filter(r => r.attached);
+  const unsupported = rows.filter(r => !r.attached);
+  let html = "<li>證據對照：" + supported.length + " / " + rows.length + " 個主張有附件證據支撐</li>";
+  unsupported.forEach(r => { html += "<li>「" + esc(r.claim) + "」還沒有附上" + esc(r.type) + "——主張沒有證據站著，教授只能當你說說</li>"; });
+  if (!unsupported.length) html += "<li>每個主張都有證據對應，這就是證據密度。</li>";
+  out.innerHTML = html;
+});
 $("run").addEventListener("click", analyze);
 $("sample").addEventListener("click", () => { $("text").value = SAMPLE; analyze(); });
 </script>

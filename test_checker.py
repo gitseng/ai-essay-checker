@@ -1,6 +1,8 @@
 import unittest
 
-from checker import DOC_TYPES, count_chars, evidence_density, repeat_stats, template_hits, verdict
+import checker
+from collections import Counter
+from checker import DOC_TYPES, count_chars, concrete_signals, repeat_stats, template_hits, verdict
 
 AI_PADDED = (
     "在這次的學習經驗中，讓我深刻體會到團隊合作的重要性，也培養了我的能力。"
@@ -34,10 +36,10 @@ class TestChecker(unittest.TestCase):
     def test_no_template_hits_on_grounded_text(self):
         self.assertEqual(sum(template_hits(GROUNDED).values()), 0)
 
-    def test_evidence_density(self):
-        signals, per_k = evidence_density(AI_PADDED)
+    def test_concrete_signals(self):
+        signals, per_k = concrete_signals(AI_PADDED)
         self.assertEqual((signals, per_k), (0, 0.0))
-        signals, per_k = evidence_density(GROUNDED)
+        signals, per_k = concrete_signals(GROUNDED)
         self.assertGreaterEqual(signals, 4)
         self.assertGreater(per_k, 3)
 
@@ -68,3 +70,19 @@ class TestChecker(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class EvidenceCoverageTest(unittest.TestCase):
+    def test_coverage_counts_supported_claims(self):
+        rows = [("主導英語話劇", "照片", True),
+                ("物理競賽得獎", "證書", False),
+                ("", "照片", True)]
+        supported, total, unsupported = checker.evidence_coverage(rows)
+        self.assertEqual((supported, total), (1, 2))
+        self.assertEqual(unsupported, ["物理競賽得獎"])
+
+    def test_diverse_summary_skips_signal_check(self):
+        notes = checker.verdict(700, 800, {}, checker.Counter(), 0,
+                                has_limit=True, check_signals=False)
+        self.assertFalse(any("具體訊號少" in n for n in notes))
+        self.assertTrue(any("指向證據" in n for n in notes))

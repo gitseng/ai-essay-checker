@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""AI 備審檢查工具：字數、重複詞、模板句型、證據密度。"""
+"""AI 備審檢查工具：字數、重複詞、模板句型、具體訊號、證據對照。"""
 import argparse
 import re
 import sys
@@ -43,14 +43,19 @@ def template_hits(text):
             hits.append(m.group(0))
     return Counter(hits)
 
-def evidence_density(text):
-    """數字、年份、百分比等具體證據訊號，每千字出現次數。"""
+def concrete_signals(text):
+    """數字、年份、百分比等具體訊號，每千字出現次數。
+
+    注意：這不是證據密度。證據密度是整份審查資料的概念——主張與附件
+    （照片、證書、第三方證明）的對應關係，見 evidence_coverage()。
+    具體訊號只檢查文字層：主張旁邊有沒有具體的人事時地物。
+    多元表現綜整心得不適用（心得負責綜整與指向證據）。"""
     signals = re.findall(r"\d+(?:\.\d+)?\s*(?:%|小時|次|名|屆|年|月|分|公分|公斤|元)?", text)
     chars = count_chars(text)
     per_k = len(signals) / chars * 1000 if chars else 0
     return len(signals), round(per_k, 1)
 
-def verdict(chars, limit, repeats, templates, density_per_k, has_limit=True, rec_low=1000, rec_high=1200):
+def verdict(chars, limit, repeats, templates, density_per_k, has_limit=True, rec_low=1000, rec_high=1200, check_signals=True):
     notes = []
     if not has_limit:
         # 無簡章限制：用該文件類型的建議字數當參考，超太多一樣要處理
@@ -81,9 +86,22 @@ def verdict(chars, limit, repeats, templates, density_per_k, has_limit=True, rec
     total_t = sum(templates.values())
     if total_t >= 5:
         notes.append(f"模板反思句型 {total_t} 處——換個名字也能用的句子，回到原始素材補上證據再重寫")
-    if density_per_k < 3:
-        notes.append(f"證據密度低（每千字 {density_per_k} 個具體數字）——句子後面沒有站著證據")
+    if check_signals and density_per_k < 3:
+        notes.append(f"具體訊號少（每千字 {density_per_k} 個數字）——主張旁邊缺具體的人事時地物，確認審查資料裡有對應證據")
+    if not check_signals:
+        notes.append("綜整心得負責綜整與指向證據，不查具體訊號——確認每段經歷在多元表現附件裡都有對應的照片、證書或證明")
     return notes
+
+def evidence_coverage(rows):
+    """證據對照清單：rows 為 (主張, 證據類型, 是否附上) 列表。
+
+    證據密度 = 有附件證據支撐的主張比例。工具看不到附件本身，
+    只能幫學生盤點主張與證據的對應關係。回傳 (有證據數, 總主張數, 無證據主張列表)。
+    """
+    claims = [(c, t, a) for c, t, a in rows if c.strip()]
+    supported = [c for c, t, a in claims if a and t.strip()]
+    unsupported = [c for c, t, a in claims if not (a and t.strip())]
+    return len(supported), len(claims), unsupported
 
 def main():
     ap = argparse.ArgumentParser(description="AI 備審檢查工具")
@@ -99,7 +117,7 @@ def main():
     chars = count_chars(text)
     repeats = repeat_stats(text)
     templates = template_hits(text)
-    sig, per_k = evidence_density(text)
+    sig, per_k = concrete_signals(text)
     print(f"字數（不含空白）：{chars}" + (f"（無簡章限制，建議 {rec_low}–{rec_high}）" if args.no_limit else f" / 限制 {args.limit}"))
     print("\n重複詞：")
     for w, c in sorted(repeats.items(), key=lambda x: -x[1]):
@@ -107,9 +125,9 @@ def main():
     print(f"\n模板反思句型：{sum(templates.values())} 處")
     for s, c in templates.most_common():
         print(f"  「{s}」{c} 次")
-    print(f"\n證據訊號：{sig} 個，每千字 {per_k} 個")
+    print(f"\n具體訊號：{sig} 個，每千字 {per_k} 個" + ("（綜整心得不查此項）" if args.type == "diverse-summary" else ""))
     print("\n判讀：")
-    for n in verdict(chars, args.limit, repeats, templates, per_k, has_limit=not args.no_limit, rec_low=rec_low, rec_high=rec_high):
+    for n in verdict(chars, args.limit, repeats, templates, per_k, has_limit=not args.no_limit, rec_low=rec_low, rec_high=rec_high, check_signals=args.type != "diverse-summary"):
         print(f"  - {n}")
 
 if __name__ == "__main__":

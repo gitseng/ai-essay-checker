@@ -35,8 +35,15 @@ admissions-coaching judgment into checks a student can run before submitting:
 - **Template reflection patterns** — 讓我學到 / 培養了我的能力 / 深刻體會
   ("I learned / cultivated my ability / deeply realized") and similar
   sentences that survive a name swap.
-- **Evidence density** — concrete numbers per 1,000 characters. Every claim
-  should have evidence standing behind it: a scene, a number, a case.
+- **Concrete signals** — numbers per 1,000 characters in the text layer.
+  This is not evidence density (see below); it only checks whether claims
+  sit next to concrete who/when/where detail. Skipped for the
+  diverse-performance summary, whose job is to synthesize and point at
+  evidence, not to contain it.
+- **Evidence mapping** — a checklist where the student lists each claim
+  and the attachment evidence behind it (photo, certificate, third-party
+  proof, work sample, transcript). No file upload; the tool inventories
+  the claim-to-evidence mapping.
 
 ## Architecture
 
@@ -50,7 +57,7 @@ flowchart TD
     Cost --> Conservative[誤傷真人寫法代價較大<br/>門檻保守，判讀只提示檢查，不下定罪]
     Conservative --> Ruleable{判斷能規則化？}
     Ruleable -->|否：精神與深度| Human[留給人工判斷，不打分]
-    Ruleable -->|是| Rules[定義檢查規則與門檻<br/>重複 ≥6 · 模板 ≥5 · 證據密度 &lt;3]
+    Ruleable -->|是| Rules[定義檢查規則與門檻<br/>重複 ≥6 · 模板 ≥5 · 具體訊號 &lt;3]
     Rules --> LLM{用 LLM 打分？}
     LLM -->|否：黑箱無法反駁| RuleBased[規則式檢查 + 原文標黃]
     RuleBased --> Upload{文字上傳伺服器？}
@@ -76,7 +83,7 @@ flowchart TD
     Empty -->|否| HasLimit{有簡章字數限制？}
     HasLimit -->|是| ByLimit[照簡章限制判讀]
     HasLimit -->|否| ByRange[照該文件類型建議字數判讀<br/>沒有限制不代表無限寫]
-    ByLimit --> Calc[計算四項指標<br/>字數 · 重複詞 · 模板句型 · 證據密度]
+    ByLimit --> Calc[計算四項指標<br/>字數 · 重複詞 · 模板句型 · 具體訊號]
     ByRange --> Calc
     Calc --> D1{字數超標？}
     D1 -->|是| W1[字數警告]
@@ -85,8 +92,8 @@ flowchart TD
     D2 -->|是| W2[重複警告]
     D2 -->|否| D3{模板句型 ≥ 5？}
     W2 --> D3
-    D3 -->|是| W3[模板警告：補證據再重寫]
-    D3 -->|否| D4{證據密度 &lt; 3？}
+    D3 -->|是| W3[模板警告：回素材補證據再重寫]
+    D3 -->|否| D4{具體訊號 &lt; 3？<br/>綜整心得跳過}
     W3 --> D4
     D4 -->|是| W4[證據警告]
     D4 -->|否| Merge[彙整判讀]
@@ -133,6 +140,71 @@ python3 -m unittest test_checker.py
 - **Judgment stays human.** The tool does inventory and filtering; it does
   not score depth or spirit. That part still belongs to the writer and the
   reviewer.
+
+## How the rules were formulated
+
+The rules were not invented from theory; each one came from a pattern
+observed in real application writing, then set conservatively so genuine
+writing is not flagged (a false positive costs more than a miss — see the
+design judgment flow above).
+
+**Length.** A real submission arrived at roughly 3,000 characters against a
+1,000-character limit, with about 1,000 characters of filler. Length is
+therefore judged as a ratio to the stated limit (slightly over / 30% over /
+double), and when guidelines set no limit, against a recommended range per
+document type instead of passing silently.
+
+**Repeated words.** In one real case, 能力 ("ability") appeared 27 times,
+經驗 ("experience") 23 times, and 讓我 ("let me…") 15 times in a single
+autobiography, while a strong grounded autobiography used 讓我 and 體會
+once each. The watch list （能力 / 經驗 / 學習 / 讓我 / 累積 / 培養 / 持續 /
+精進 / 重要性 / 體會） comes from that contrast. The warning threshold is
+6 occurrences of one word — high enough that normal writing stays clear.
+
+**Template reflection patterns.** The test is name-swappability: a sentence
+that still works with another student's name substituted carries no
+evidence about this student. Pattern families: 讓我學到/體會/認識…,
+（提升/培養/拓展/開拓/增強/深化）了我的…, 深刻（地）體會/認識/理解…,
+不僅……更/也 constructions, 以……為基礎/核心/動力/橋梁 parallelism,
+逐漸/更加 + 認識/理解/明白 phrasing, 每一次的 repetition, and stock
+closers （受益良多 / 獲益匪淺 / 奠定堅實的基礎）. Warning at 5 or more.
+The first version only matched fixed collocations like 培養了我的能力；
+validation against a freshly AI-generated essay showed verb swaps
+（拓展了我的專業視野， 培養了我的耐心） slipping through, so the patterns
+were generalized (that essay went from 3 hits to 26; grounded writing
+stayed at 0).
+
+**Concrete signals vs. evidence density.** These are different layers, and
+conflating them was a design error caught in review. Evidence density is a
+property of the whole dossier: in real application files, the summary
+essay (about 1,000 characters) synthesizes a few experiences and points at
+them, while the evidence — activity photos, certificates, experiment
+records, third-party proof — lives in separate attachment files tens of
+pages long. Demanding numbers inside an 800-character summary aims at the
+wrong layer. So: the diverse-performance summary skips the signal check
+and is prompted to point at attachments instead; autobiography and
+self-statement keep a concrete-signals check (numbers per 1,000
+characters, warn below 3) as a text-layer proxy for "claims sit next to
+specifics", explicitly not as evidence density. Only Arabic numerals
+count — Chinese numerals like 一個/一次 are too common to signal
+specifics, at the cost of undercounting purely Chinese-written detail.
+Actual evidence density is handled by the evidence-mapping checklist:
+claims listed against attachment evidence, coverage counted, unsupported
+claims flagged. The tool cannot see the attachments themselves — that
+boundary is stated, not hidden.
+
+**Depth.** No depth does not mean ugly sentences. It means no through-line,
+no choice with a cost, no change in judgment — only adjectives and
+conclusions. Template reflection sentences are the detectable surface of
+that absence: a sentence that survives a name swap contains no decision
+this student made. The tool flags the surface; whether the writing has
+spirit and depth remains human judgment, and the tool does not score it.
+
+**Validation cases.** Rules are checked against four kinds of text before
+release: AI-padded writing, grounded writing with scene detail, text far
+over the limit, and freshly AI-generated essays. A rule change must flag
+the padded cases without flagging the grounded one, and is recorded in
+the CHANGELOG with its reason.
 
 ## Validation log
 

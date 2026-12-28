@@ -4,6 +4,26 @@ All notable changes to this project are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/);
 versions follow semantic versioning.
 
+## [0.4.0] - 2026-12-28
+
+### Added
+- "How the rules were formulated" in README: the observed cases behind
+  each rule, why thresholds sit where they do, and the name-swap test for
+  template patterns.
+- Evidence-mapping checklist (web): list each claim against its attachment
+  evidence (photo / certificate / third-party proof / work / transcript)
+  and count coverage. No file upload — the tool inventories the mapping,
+  it cannot see the attachments.
+- Depth definition in README: no through-line, no choice with a cost, no
+  change in judgment; template sentences are the detectable surface.
+
+### Fixed
+- "Evidence density" was mislabeled: numbers per 1,000 characters in an
+  essay are concrete signals in the text layer, not evidence density,
+  which lives in the dossier attachments. Renamed, and the
+  diverse-performance summary now skips the signal check — a summary
+  synthesizes and points at evidence, it does not contain it.
+
 ## [0.3.0] - 2026-12-28
 
 ### Added
