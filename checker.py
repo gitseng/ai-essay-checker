@@ -85,7 +85,7 @@ def verdict(chars, limit, repeats, templates, density_per_k, has_limit=True, rec
         notes.append("重複詞過多：" + "、".join(f"{w} {c} 次" for w, c in heavy.items()) + "——同一句型反覆收尾的訊號")
     total_t = sum(templates.values())
     if total_t >= 5:
-        notes.append(f"模板反思句型 {total_t} 處——換個名字也能用的句子，回到原始素材補上證據再重寫")
+        notes.append(f"模板反思句型 {total_t} 處——換個名字也能用的句子——問題是太 AI，不是證據不足；回到原始素材，用你自己的判斷和具體經歷重寫")
     if check_signals and density_per_k < 3:
         notes.append(f"具體訊號少（每千字 {density_per_k} 個數字）——主張旁邊缺具體的人事時地物，確認審查資料裡有對應證據")
     if not check_signals:

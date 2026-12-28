@@ -42,7 +42,7 @@
 <body>
 <main>
   <h1>AI 備審檢查工具</h1>
-  <p class="sub">檢查整份審查資料的文字：自傳、學習歷程自述、多元表現綜整心得等。字數、重複詞、模板反思句型、具體訊號，外加證據對照清單。</p>
+  <p class="sub">檢查整份審查資料的文字：自傳、學習歷程自述、多元表現綜整心得等。字數、重複詞、模板反思句型、具體訊號，含證據對照盤點。</p>
   <p class="privacy">全部在你的瀏覽器裡計算，文字不會上傳到任何伺服器。</p>
 
   <section class="card">
@@ -72,7 +72,7 @@
       <button class="primary" id="run" type="button">開始檢查</button>
       <button class="ghost" id="sample" type="button">載入範例（AI 灌水版）</button>
     </div>
-    <p class="hint">經驗標準：自傳建議 1,000–1,200 字；多元表現綜整心得一般大學至多 800 字；學習歷程自述無統一規定，依校系要求。簡章沒有限制也不代表可以無限寫。圖不算字數；證據（照片、證書、證明）在附件裡，工具看不到附件，用下面的證據對照清單盤點主張與證據的對應。</p>
+    <p class="hint">經驗標準：自傳建議 1,000–1,200 字；多元表現綜整心得一般大學至多 800 字；學習歷程自述無統一規定，依校系要求。簡章沒有限制也不代表可以無限寫。圖不算字數；證據（照片、證書、證明）在附件裡，工具看不到附件，檢查結果裡會一起盤點主張與證據的對應。</p>
   </section>
 
   <section class="card" id="result">
@@ -96,20 +96,16 @@
     <h2>模板句型明細</h2>
     <div class="chips" id="templates"></div>
 
+    <h2>證據對照（跟著這次檢查一起盤點）</h2>
+    <p class="hint">下面是從你的文字裡抓出的主張候選，改成你自己的說法，再選對應證據、勾已附上。勾選會即時更新上面的灌水風險。證據在附件裡，工具看不到附件，也不用上傳。</p>
+    <div id="ev-rows"></div>
+    <div class="row"><button class="ghost" id="ev-add" type="button">＋ 加一列主張</button></div>
+    <ul id="ev-result"></ul>
+
     <h2>原文標記（黃色＝模板句型）</h2>
     <div id="preview"></div>
   </section>
 
-  <section class="card">
-    <h2 style="margin-top:0">證據對照清單</h2>
-    <p class="hint">證據密度是整份審查資料的概念：每個主張，附件裡有沒有對應的照片、證書或第三方證明。工具看不到你的附件，列出來自己盤點，不用上傳檔案。</p>
-    <div id="ev-rows"></div>
-    <div class="row">
-      <button class="ghost" id="ev-add" type="button">＋ 加一列主張</button>
-      <button class="primary" id="ev-run" type="button">盤點證據對照</button>
-    </div>
-    <ul id="ev-result"></ul>
-  </section>
 
   <footer>
     AI 可以潤稿，不是代筆。context 跟 grounding 先給好：原始素材整理完，再讓 AI 幫忙；AI 潤稿之後，自己重寫一次。
@@ -141,7 +137,7 @@ const SAMPLE = "在這次的學習經驗中，讓我深刻體會到團隊合作�
 const $ = id => document.getElementById(id);
 const esc = s => s.replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
-function analyze() {
+function analyze(scroll = true) {
   const text = $("text").value;
   const preset = DOC_TYPES[$("doctype").value];
   const hasLimit = document.querySelector('input[name="haslimit"]:checked').value === "yes";
@@ -193,7 +189,7 @@ function analyze() {
   else notes.push("字數 " + chars + "，在限制 " + limit + " 內");
   const heavy = repeats.filter(([,c]) => c >= 6);
   if (heavy.length) notes.push("重複詞過多：" + heavy.map(([w,c]) => w + " " + c + " 次").join("、") + "——同一句型反覆收尾的訊號");
-  if (hits.length >= 5) notes.push("模板反思句型 " + hits.length + " 處——換個名字也能用的句子，回到原始素材補上證據再重寫");
+  if (hits.length >= 5) notes.push("模板反思句型 " + hits.length + " 處——換個名字也能用的句子——問題是太 AI，不是證據不足；回到原始素材，用你自己的判斷和具體經歷重寫");
   if (checkSignals && density < 3) notes.push("具體訊號少（每千字 " + density + " 個數字）——主張旁邊缺具體的人事時地物，確認審查資料裡有對應證據");
   if (!checkSignals) notes.push("綜整心得負責綜整與指向證據，不查具體訊號——確認每段經歷在多元表現附件裡都有對應的照片、證書或證明");
   $("verdict").innerHTML = notes.map(n => "<li>" + esc(n) + "</li>").join("");
@@ -225,7 +221,12 @@ function analyze() {
   }
   const riskTotal = breakdown.reduce((a, [,v]) => a + v, 0);
   const band = riskTotal >= 50 ? "紅" : riskTotal >= 25 ? "黃" : "綠";
-  const bandText = { "紅": "紅——先回原始素材補證據再重寫", "黃": "黃——檢查標黃處", "綠": "綠——文字層可以交" }[band];
+  const top = breakdown.slice().sort((a,b) => b[1]-a[1])[0];
+  const redAction = !top ? "" : top[0].startsWith("模板") ? "紅——太 AI 了，回原始素材用自己的判斷重寫"
+    : top[0].startsWith("字數") ? "紅——字數先砍到限制內，重點才會出來"
+    : top[0].startsWith("證據") ? "紅——主張缺附件證據，先補證據對照"
+    : "紅——先處理下面第一項";
+  const bandText = { "紅": redAction, "黃": "黃——檢查標黃處", "綠": "綠——文字層可以交" }[band];
   $("risk-band").textContent = bandText + "（" + riskTotal + " 分）";
   $("risk-band").style.color = band === "紅" ? "var(--warn)" : band === "黃" ? "#b26a00" : "var(--ok)";
   $("risk-breakdown").innerHTML = breakdown.length
@@ -250,8 +251,15 @@ function analyze() {
   html += esc(text.slice(pos));
   $("preview").innerHTML = html;
 
+  if (window._evSource !== text) {
+    window._evSource = text;
+    $("ev-rows").innerHTML = "";
+    const claims = extractClaims(text);
+    (claims.length ? claims : ["", "", ""]).forEach(c => addEvRow(c));
+  }
+  updateEvResult();
   $("result").style.display = "block";
-  $("result").scrollIntoView({ behavior: "smooth", block: "start" });
+  if (scroll) $("result").scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
 $("doctype").addEventListener("change", () => {
@@ -278,22 +286,39 @@ function addEvRow(claim) {
     '<div class="field"><label>已附上</label><input type="checkbox" class="ev-attached" style="width:20px;height:20px"></div>';
   $("ev-rows").appendChild(row);
 }
-addEvRow(""); addEvRow(""); addEvRow("");
 $("ev-add").addEventListener("click", () => addEvRow(""));
-$("ev-run").addEventListener("click", () => {
+function extractClaims(text) {
+  const seen = new Set(), out = [];
+  for (const sent of text.split(/[。
+]/)) {
+    const t = sent.trim();
+    if (t.length < 8 || t.length > 60) continue;
+    if (!/(實習|經歷|活動|參與|主導|負責|競賽|專題|志工|社團|營隊|參訪)/.test(t)) continue;
+    const claim = t.slice(0, 24);
+    if (!seen.has(claim)) { seen.add(claim); out.push(claim); }
+    if (out.length >= 5) break;
+  }
+  return out;
+}
+function updateEvResult() {
   const rows = [...document.querySelectorAll(".ev-row")].map(r => ({
     claim: r.querySelector(".ev-claim").value.trim(),
     type: r.querySelector(".ev-type").value,
     attached: r.querySelector(".ev-attached").checked
   })).filter(r => r.claim);
   const out = $("ev-result");
-  if (!rows.length) { out.innerHTML = "<li>先列出你的主張。</li>"; return; }
+  if (!rows.length) { out.innerHTML = "<li>列出主張後，這裡會算證據覆蓋率，並計入灌水風險。</li>"; return; }
   const supported = rows.filter(r => r.attached);
   const unsupported = rows.filter(r => !r.attached);
   let html = "<li>證據對照：" + supported.length + " / " + rows.length + " 個主張有附件證據支撐</li>";
-  unsupported.forEach(r => { html += "<li>「" + esc(r.claim) + "」還沒有附上" + esc(r.type) + "——主張沒有證據站著，教授只能當你說說</li>"; });
-  if (!unsupported.length) html += "<li>每個主張都有證據對應，這就是證據密度。</li>";
+  unsupported.forEach(r => { html += "<li>「" + esc(r.claim) + "」還沒有附上" + esc(r.type) + "</li>"; });
+  if (!unsupported.length) html += "<li>每個主張都有證據對應。</li>";
   out.innerHTML = html;
+}
+document.addEventListener("change", e => {
+  if (e.target.classList && (e.target.classList.contains("ev-attached") || e.target.classList.contains("ev-type"))) {
+    if ($("result").style.display === "block") analyze(false);
+  }
 });
 $("run").addEventListener("click", analyze);
 $("sample").addEventListener("click", () => { $("text").value = SAMPLE; analyze(); });

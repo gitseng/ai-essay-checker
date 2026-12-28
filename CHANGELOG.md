@@ -4,6 +4,16 @@ All notable changes to this project are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/);
 versions follow semantic versioning.
 
+## [0.5.1] - 2026-12-29
+
+### Fixed
+- Red-band action now follows the dominant cause: template-heavy text is
+  "too AI, rewrite from source material with your own judgment", not
+  "add evidence" — evidence was not the problem.
+- Evidence mapping integrated into the check result instead of a separate
+  decoupled section: claim candidates are extracted from the checked
+  text, and toggling evidence updates the risk band live.
+
 ## [0.5.0] - 2026-12-28
 
 ### Added
