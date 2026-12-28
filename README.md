@@ -62,6 +62,8 @@ python3 -m unittest test_checker.py
 
 ## Validation log
 
+Full version history: [CHANGELOG.md](CHANGELOG.md)
+
 - 2026-12-28: validated against three cases (AI-padded, grounded, and
   3,006 characters against a 1,000 limit) before first release.
 - 2026-12-28: a freshly AI-generated reflection essay (1,443 characters, zero
