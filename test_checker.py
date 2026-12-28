@@ -1,6 +1,6 @@
 import unittest
 
-from checker import count_chars, evidence_density, repeat_stats, template_hits, verdict
+from checker import DOC_TYPES, count_chars, evidence_density, repeat_stats, template_hits, verdict
 
 AI_PADDED = (
     "在這次的學習經驗中，讓我深刻體會到團隊合作的重要性，也培養了我的能力。"
@@ -47,6 +47,23 @@ class TestChecker(unittest.TestCase):
     def test_verdict_flags_over_limit(self):
         notes = verdict(3000, 1000, {}, {}, 5.0)
         self.assertTrue(any("3.0 倍" in n for n in notes))
+
+    def test_verdict_no_limit_uses_recommended_range(self):
+        # 無簡章限制：1,000–1,200 建議範圍，超太多一樣警告
+        self.assertTrue(any("建議的 1000–1200 字內" in n
+                            for n in verdict(1100, 0, {}, {}, 5.0, has_limit=False)))
+        self.assertTrue(any("兩倍以上" in n
+                            for n in verdict(3006, 0, {}, {}, 5.0, has_limit=False)))
+        self.assertTrue(any("明顯超過" in n
+                            for n in verdict(1800, 0, {}, {}, 5.0, has_limit=False)))
+
+    def test_doc_type_presets(self):
+        # 多元表現綜整心得：一般大學至多 800 字；自傳建議 1,000–1,200
+        self.assertEqual(DOC_TYPES["diverse-summary"][1], 800)
+        self.assertEqual(DOC_TYPES["autobiography"][:2], (1000, 1200))
+        lo, hi, _, _ = DOC_TYPES["diverse-summary"]
+        self.assertTrue(any("兩倍以上" in n for n in
+                            verdict(1700, 0, {}, {}, 5.0, has_limit=False, rec_low=lo, rec_high=hi)))
 
 
 if __name__ == "__main__":

@@ -4,6 +4,27 @@ All notable changes to this project are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/);
 versions follow semantic versioning.
 
+## [0.3.0] - 2026-12-28
+
+### Added
+- Document types for the whole application dossier, each with its own
+  defaults: autobiography (recommended 1,000–1,200 characters),
+  learning-portfolio self-statement (recommended 800–1,200, no unified
+  limit), diverse-performance summary (800-character cap in general
+  university admissions), and other review documents.
+- "No guideline limit" option: length is then judged against the document
+  type's recommended range instead of passing silently — no limit does not
+  mean unlimited.
+
+### Changed
+- Autobiography recommendation set to 1,000–1,200 characters.
+- Template warning now directs the student back to source material to add
+  evidence, instead of telling them to delete sentences — deleting template
+  phrases only lowers the AI look; adding evidence fixes the writing.
+- README diagrams redrawn as orthodox flowcharts: the design-judgment
+  process (including false-positive vs. false-negative cost, and
+  delete-vs.-add-evidence) and the runtime check flow.
+
 ## [0.2.1] - 2026-12-28
 
 ### Added
