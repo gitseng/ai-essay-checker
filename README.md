@@ -5,7 +5,7 @@ assistance. It flags the signals of AI padding — length far over the stated
 limit, repeated filler words, template reflection sentences that would work
 with any name substituted, and claims with no evidence behind them.
 
-**Live demo:** _(GitHub Pages link goes here after publishing)_
+**Live demo:** https://gitseng.github.io/ai-essay-checker/
 
 **Privacy by design:** the web version is a single static page. All analysis
 runs in the browser; essay text is never uploaded to any server. That matters
