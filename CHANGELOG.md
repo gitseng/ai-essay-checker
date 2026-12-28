@@ -4,6 +4,13 @@ All notable changes to this project are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/);
 versions follow semantic versioning.
 
+## [0.6.2] - 2026-12-29
+
+### Fixed
+- Usage order stated up front (paste, check, evidence mapping), and the
+  evidence step is explicitly skippable: skipped means not inventoried
+  and not scored, instead of prefilled claims counting as unsupported.
+
 ## [0.6.1] - 2026-12-29
 
 ### Fixed

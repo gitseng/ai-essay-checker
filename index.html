@@ -77,7 +77,7 @@
 
   <section class="card" id="ev-placeholder">
     <h2 style="margin-top:0">證據對照</h2>
-    <p class="hint">貼上文字按「開始檢查」後，這裡會出現從你的文字抓出的主張，逐項對照附件證據（照片、證書、證明），並計入灌水風險。</p>
+    <p class="hint">第三步（可略過）：按「開始檢查」後，這裡會出現從你的文字抓出的主張，逐項對照附件證據（照片、證書、證明）並計入灌水風險；略過不計分，只顯示未盤點。</p>
   </section>
 
   <section class="card" id="result">
@@ -95,10 +95,11 @@
     <h2>判讀</h2>
     <ul id="verdict"></ul>
 
-    <h2>證據對照（跟著這次檢查一起盤點）</h2>
+    <h2>證據對照（第三步，可略過）</h2>
     <p class="hint">下面是從你的文字裡抓出的主張候選，改成你自己的說法，再選對應證據、勾已附上。勾選會即時更新上面的灌水風險。證據在附件裡，工具看不到附件，也不用上傳。</p>
     <div id="ev-rows"></div>
-    <div class="row"><button class="ghost" id="ev-add" type="button">＋ 加一列主張</button></div>
+    <div class="row"><button class="ghost" id="ev-add" type="button">＋ 加一列主張</button>
+    <button class="ghost" id="ev-skip" type="button">略過證據對照</button></div>
     <ul id="ev-result"></ul>
 
     <h2>重複詞</h2>
@@ -222,7 +223,7 @@ function analyze(scroll = true) {
     pts = density === 0 ? 15 : density < 3 ? 10 : 0;
     if (pts) breakdown.push(["具體訊號少（每千字 " + density + " 個）", pts]);
   }
-  const evRows = [...document.querySelectorAll(".ev-row")].map(r => ({
+  const evRows = window._evSkipped ? [] : [...document.querySelectorAll(".ev-row")].map(r => ({
     claim: r.querySelector(".ev-claim").value.trim(),
     attached: r.querySelector(".ev-attached").checked
   })).filter(r => r.claim);
@@ -265,6 +266,8 @@ function analyze(scroll = true) {
 
   if (window._evSource !== text) {
     window._evSource = text;
+    window._evSkipped = true;
+    $("ev-skip").textContent = "我要盤點證據對照";
     $("ev-rows").innerHTML = "";
     const claims = extractClaims(text);
     (claims.length ? claims : ["", "", ""]).forEach(c => addEvRow(c));
@@ -326,6 +329,7 @@ function extractClaims(text) {
   return out;
 }
 function updateEvResult() {
+  if (window._evSkipped) { $("ev-result").innerHTML = "<li>已略過證據對照，不計分。想盤點就按「我要盤點證據對照」。</li>"; return; }
   const rows = [...document.querySelectorAll(".ev-row")].map(r => ({
     claim: r.querySelector(".ev-claim").value.trim(),
     type: r.querySelector(".ev-type").value,
@@ -340,8 +344,15 @@ function updateEvResult() {
   if (!unsupported.length) html += "<li>每個主張都有證據對應。</li>";
   out.innerHTML = html;
 }
+$("ev-skip").addEventListener("click", () => {
+  window._evSkipped = !window._evSkipped;
+  $("ev-skip").textContent = window._evSkipped ? "我要盤點證據對照" : "略過證據對照";
+  if ($("result").style.display === "block") analyze(false);
+});
 document.addEventListener("change", e => {
   if (e.target.classList && (e.target.classList.contains("ev-attached") || e.target.classList.contains("ev-type"))) {
+    window._evSkipped = false;
+    $("ev-skip").textContent = "略過證據對照";
     if ($("result").style.display === "block") analyze(false);
   }
 });
