@@ -4,6 +4,16 @@ All notable changes to this project are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/);
 versions follow semantic versioning.
 
+## [0.6.0] - 2026-12-29
+
+### Added
+- Test-case dataset (`tests/cases.jsonl`) and evaluator (`evaluate.py`):
+  agreement rate, green/yellow/red confusion matrix, mismatches labeled
+  false-positive vs. miss. Public cases are synthetic; real text stays
+  de-identified and out of the repo.
+- Web export of a check result as JSON for testers to send back —
+  metrics by default, original text only on opt-in, no server involved.
+
 ## [0.5.1] - 2026-12-29
 
 ### Fixed

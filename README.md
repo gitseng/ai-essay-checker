@@ -219,6 +219,18 @@ over the limit, and freshly AI-generated essays. A rule change must flag
 the padded cases without flagging the grounded one, and is recorded in
 the CHANGELOG with its reason.
 
+## Testing with real cases
+
+Quality is tracked with a case dataset, not anecdotes. `tests/cases.jsonl`
+holds one case per line (document type, limit, the author's expected
+band, notes, text); `python3 evaluate.py` runs every case and reports
+agreement, a green/yellow/red confusion matrix, and each mismatch labeled
+false-positive or miss. Rule or weight changes must not regress the set.
+Public cases are synthetic only — real student text is de-identified and
+kept out of the public repo. The web version can export a check result as
+JSON (metrics and band; original text only if the tester opts in) so
+testers can send results back without any server collecting essays.
+
 ## Validation log
 
 Full version history: [CHANGELOG.md](CHANGELOG.md)

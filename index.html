@@ -102,6 +102,12 @@
     <div class="row"><button class="ghost" id="ev-add" type="button">＋ 加一列主張</button></div>
     <ul id="ev-result"></ul>
 
+    <div class="row">
+      <button class="ghost" id="export" type="button">匯出這次檢查結果（JSON）</button>
+      <label style="font-weight:400"><input type="checkbox" id="export-text"> 連同原文一起匯出（預設不含，保護隱私）</label>
+    </div>
+    <p class="hint">參與測試的人把匯出的檔案傳給作者即可，不經過任何伺服器。</p>
+
     <h2>原文標記（黃色＝模板句型）</h2>
     <div id="preview"></div>
   </section>
@@ -258,6 +264,18 @@ function analyze(scroll = true) {
     (claims.length ? claims : ["", "", ""]).forEach(c => addEvRow(c));
   }
   updateEvResult();
+  window._lastResult = {
+    exported_at: new Date().toISOString(),
+    doc_type: $("doctype").value, has_limit: hasLimit, limit: hasLimit ? limit : null,
+    chars, template_hits: hits.length,
+    template_density_per_k: Math.round(tDensity * 10) / 10,
+    concrete_signals_per_k: checkSignals ? density : null,
+    repeats: Object.fromEntries(repeats),
+    risk_band: band, risk_score: riskTotal,
+    breakdown: breakdown.map(([k, v]) => ({ item: k, points: v })),
+    evidence: evRows.length ? { supported: evRows.filter(r => r.attached).length, total: evRows.length } : null,
+    text: $("export-text").checked ? text : undefined
+  };
   $("result").style.display = "block";
   if (scroll) $("result").scrollIntoView({ behavior: "smooth", block: "start" });
 }
@@ -319,6 +337,15 @@ document.addEventListener("change", e => {
   if (e.target.classList && (e.target.classList.contains("ev-attached") || e.target.classList.contains("ev-type"))) {
     if ($("result").style.display === "block") analyze(false);
   }
+});
+$("export").addEventListener("click", () => {
+  if (!window._lastResult) return;
+  const blob = new Blob([JSON.stringify(window._lastResult, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "essay-check-" + Date.now() + ".json";
+  a.click();
+  URL.revokeObjectURL(a.href);
 });
 $("run").addEventListener("click", analyze);
 $("sample").addEventListener("click", () => { $("text").value = SAMPLE; analyze(); });
