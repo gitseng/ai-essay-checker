@@ -4,6 +4,12 @@ All notable changes to this project are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/);
 versions follow semantic versioning.
 
+## [0.6.1] - 2026-12-29
+
+### Fixed
+- Evidence mapping moved directly under the verdict in the result, so it
+  is visible without scrolling past repeats, templates, and preview.
+
 ## [0.6.0] - 2026-12-29
 
 ### Added

@@ -75,6 +75,11 @@
     <p class="hint">經驗標準：自傳建議 1,000–1,200 字；多元表現綜整心得一般大學至多 800 字；學習歷程自述無統一規定，依校系要求。簡章沒有限制也不代表可以無限寫。圖不算字數；證據（照片、證書、證明）在附件裡，工具看不到附件，檢查結果裡會一起盤點主張與證據的對應。</p>
   </section>
 
+  <section class="card" id="ev-placeholder">
+    <h2 style="margin-top:0">證據對照</h2>
+    <p class="hint">貼上文字按「開始檢查」後，這裡會出現從你的文字抓出的主張，逐項對照附件證據（照片、證書、證明），並計入灌水風險。</p>
+  </section>
+
   <section class="card" id="result">
     <div class="stats">
       <div class="stat"><div class="k">字數（不含空白）</div><div class="v" id="s-chars">–</div><div class="hint" id="s-ratio"></div></div>
@@ -90,17 +95,18 @@
     <h2>判讀</h2>
     <ul id="verdict"></ul>
 
+    <h2>證據對照（跟著這次檢查一起盤點）</h2>
+    <p class="hint">下面是從你的文字裡抓出的主張候選，改成你自己的說法，再選對應證據、勾已附上。勾選會即時更新上面的灌水風險。證據在附件裡，工具看不到附件，也不用上傳。</p>
+    <div id="ev-rows"></div>
+    <div class="row"><button class="ghost" id="ev-add" type="button">＋ 加一列主張</button></div>
+    <ul id="ev-result"></ul>
+
     <h2>重複詞</h2>
     <div class="chips" id="repeats"></div>
 
     <h2>模板句型明細</h2>
     <div class="chips" id="templates"></div>
 
-    <h2>證據對照（跟著這次檢查一起盤點）</h2>
-    <p class="hint">下面是從你的文字裡抓出的主張候選，改成你自己的說法，再選對應證據、勾已附上。勾選會即時更新上面的灌水風險。證據在附件裡，工具看不到附件，也不用上傳。</p>
-    <div id="ev-rows"></div>
-    <div class="row"><button class="ghost" id="ev-add" type="button">＋ 加一列主張</button></div>
-    <ul id="ev-result"></ul>
 
     <div class="row">
       <button class="ghost" id="export" type="button">匯出這次檢查結果（JSON）</button>
@@ -276,6 +282,7 @@ function analyze(scroll = true) {
     evidence: evRows.length ? { supported: evRows.filter(r => r.attached).length, total: evRows.length } : null,
     text: $("export-text").checked ? text : undefined
   };
+  $("ev-placeholder").style.display = "none";
   $("result").style.display = "block";
   if (scroll) $("result").scrollIntoView({ behavior: "smooth", block: "start" });
 }
