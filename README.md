@@ -200,6 +200,19 @@ that absence: a sentence that survives a name swap contains no decision
 this student made. The tool flags the surface; whether the writing has
 spirit and depth remains human judgment, and the tool does not score it.
 
+**Risk weighting.** The weighted output is padding risk, not a quality
+score, and every point is itemized so the student can see why. Template
+density (per 1,000 characters) weighs most, length ratio next (over twice
+the limit is red on its own), repeated words are discounted because they
+co-occur with templates, concrete signals weigh least as a proxy, and
+evidence-mapping coverage counts only when the student fills the
+checklist — unfilled is "not inventoried", not zero. The summary essay
+weights templates heavier (a template sentence in 800 characters is
+proportionally worse) and signals not at all. Bands: green (text layer
+can ship), yellow (check the highlights), red (back to source material).
+No 0–100 quality score: students would optimize the number instead of
+adding evidence.
+
 **Validation cases.** Rules are checked against four kinds of text before
 release: AI-padded writing, grounded writing with scene detail, text far
 over the limit, and freshly AI-generated essays. A rule change must flag

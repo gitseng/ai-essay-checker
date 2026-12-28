@@ -4,6 +4,16 @@ All notable changes to this project are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/);
 versions follow semantic versioning.
 
+## [0.5.0] - 2026-12-28
+
+### Added
+- Weighted padding-risk bands (green / yellow / red) with itemized
+  breakdown: template density weighs most, length ratio next (over twice
+  the limit is red alone), repeated words discounted, concrete signals
+  least, evidence coverage counted only when inventoried. Summary essays
+  weight templates heavier and signals not at all. Risk, not quality —
+  no 0-100 score to optimize.
+
 ## [0.4.0] - 2026-12-28
 
 ### Added

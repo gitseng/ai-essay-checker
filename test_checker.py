@@ -86,3 +86,21 @@ class EvidenceCoverageTest(unittest.TestCase):
                                 has_limit=True, check_signals=False)
         self.assertFalse(any("具體訊號少" in n for n in notes))
         self.assertTrue(any("指向證據" in n for n in notes))
+
+
+class RiskAssessmentTest(unittest.TestCase):
+    def test_padded_is_red_grounded_is_green(self):
+        band, total, _ = checker.risk_assessment(141, 1000, {"能力": 9}, Counter({"x": 9}), 0)
+        self.assertEqual(band, "紅")
+        band, total, breakdown = checker.risk_assessment(1100, 1000, {"讓我": 1}, Counter(), 24, has_limit=False)
+        self.assertEqual((band, total), ("綠", 0))
+
+    def test_triple_limit_is_red_alone(self):
+        band, _, _ = checker.risk_assessment(3006, 1000, {}, Counter(), 5)
+        self.assertEqual(band, "紅")
+
+    def test_evidence_unfilled_not_penalized(self):
+        base = checker.risk_assessment(1100, 1000, {}, Counter(), 24, has_limit=False)
+        filled = checker.risk_assessment(1100, 1000, {}, Counter(), 24, has_limit=False, evidence=(1, 4))
+        self.assertEqual(base[1], 0)
+        self.assertEqual(filled[1], 20)

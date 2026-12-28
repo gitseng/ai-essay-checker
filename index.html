@@ -82,6 +82,11 @@
       <div class="stat" id="stat-density"><div class="k">具體訊號</div><div class="v" id="s-density">–</div><div class="hint">每千字的數字訊號（非證據密度）</div></div>
     </div>
 
+    <h2>灌水風險</h2>
+    <p><span id="risk-band" style="font-size:22px;font-weight:700"></span>
+    <span class="hint">算的是灌水風險，不是品質分數；精神與深度仍是人工判斷</span></p>
+    <ul id="risk-breakdown"></ul>
+
     <h2>判讀</h2>
     <ul id="verdict"></ul>
 
@@ -192,6 +197,41 @@ function analyze() {
   if (checkSignals && density < 3) notes.push("具體訊號少（每千字 " + density + " 個數字）——主張旁邊缺具體的人事時地物，確認審查資料裡有對應證據");
   if (!checkSignals) notes.push("綜整心得負責綜整與指向證據，不查具體訊號——確認每段經歷在多元表現附件裡都有對應的照片、證書或證明");
   $("verdict").innerHTML = notes.map(n => "<li>" + esc(n) + "</li>").join("");
+
+  // risk assessment (mirrors checker.py risk_assessment)
+  const breakdown = [];
+  const tDensity = chars ? hits.length / chars * 1000 : 0;
+  let pts = tDensity >= 10 ? 40 : tDensity >= 5 ? 30 : tDensity >= 3 ? 15 : tDensity >= 1 ? 5 : 0;
+  if ($("doctype").value === "diverse-summary" && pts) pts = Math.min(50, Math.round(pts * 1.25));
+  if (pts) breakdown.push(["模板句型密度（每千字 " + tDensity.toFixed(1) + " 處）", pts]);
+  const lenRatio = hasLimit ? ratio : chars / preset.high;
+  pts = lenRatio > 2 ? 50 : lenRatio > 1.3 ? 20 : lenRatio > 1 ? 10 : (!hasLimit && chars < preset.low * 0.8 ? 5 : 0);
+  if (pts) breakdown.push([lenRatio > 1 ? "字數（" + (hasLimit ? "限制" : "建議上限") + "的 " + lenRatio.toFixed(1) + " 倍）" : "字數偏低", pts]);
+  const heavyMax = Math.max(0, ...repeats.map(([,c]) => c));
+  pts = heavyMax >= 10 ? 15 : heavyMax >= 6 ? 10 : heavyMax >= 4 ? 5 : 0;
+  if (pts) breakdown.push(["重複詞（最高 " + heavyMax + " 次）", pts]);
+  if (checkSignals) {
+    pts = density === 0 ? 15 : density < 3 ? 10 : 0;
+    if (pts) breakdown.push(["具體訊號少（每千字 " + density + " 個）", pts]);
+  }
+  const evRows = [...document.querySelectorAll(".ev-row")].map(r => ({
+    claim: r.querySelector(".ev-claim").value.trim(),
+    attached: r.querySelector(".ev-attached").checked
+  })).filter(r => r.claim);
+  if (evRows.length) {
+    const cov = evRows.filter(r => r.attached).length / evRows.length;
+    pts = cov < 0.5 ? 20 : cov < 1 ? 10 : 0;
+    if (pts) breakdown.push(["證據對照覆蓋率 " + evRows.filter(r => r.attached).length + "/" + evRows.length, pts]);
+  }
+  const riskTotal = breakdown.reduce((a, [,v]) => a + v, 0);
+  const band = riskTotal >= 50 ? "紅" : riskTotal >= 25 ? "黃" : "綠";
+  const bandText = { "紅": "紅——先回原始素材補證據再重寫", "黃": "黃——檢查標黃處", "綠": "綠——文字層可以交" }[band];
+  $("risk-band").textContent = bandText + "（" + riskTotal + " 分）";
+  $("risk-band").style.color = band === "紅" ? "var(--warn)" : band === "黃" ? "#b26a00" : "var(--ok)";
+  $("risk-breakdown").innerHTML = breakdown.length
+    ? breakdown.map(([k,v]) => "<li>" + esc(k) + " +" + v + "</li>").join("")
+    : "<li>各項都在門檻內</li>" + (evRows.length ? "" : "<li>證據對照未盤點，不計分</li>");
+
 
   $("repeats").innerHTML = repeats.map(([w,c]) =>
     '<span class="chip' + (c >= 6 ? " hot" : "") + '">' + esc(w) + "：" + c + " 次</span>").join("");

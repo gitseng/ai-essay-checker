@@ -103,6 +103,50 @@ def evidence_coverage(rows):
     unsupported = [c for c, t, a in claims if not (a and t.strip())]
     return len(supported), len(claims), unsupported
 
+# 灌水風險權重（作者定方向，案例驗證校準）：算的是風險不是品質，
+# 每一分都要能拆開解釋。模板密度權重最高，具體訊號只是代理指標權重最低。
+def risk_assessment(chars, limit, repeats, templates, density_per_k,
+                    has_limit=True, rec_low=1000, rec_high=1200,
+                    doc_type="autobiography", evidence=None):
+    """回傳 (級別, 總分, 明細列表)。evidence 為 (有證據數, 總主張數) 或 None（未盤點不扣分）。"""
+    breakdown = []
+    # 模板句型密度（每千字）
+    total_t = sum(templates.values())
+    t_density = total_t / chars * 1000 if chars else 0
+    if t_density >= 10: pts = 40
+    elif t_density >= 5: pts = 30
+    elif t_density >= 3: pts = 15
+    elif t_density >= 1: pts = 5
+    else: pts = 0
+    if doc_type == "diverse-summary" and pts:
+        pts = min(50, round(pts * 1.25))  # 800 字裡的模板句比例上更嚴重
+    if pts: breakdown.append((f"模板句型密度（每千字 {t_density:.1f} 處）", pts))
+    # 字數倍率
+    ratio = chars / limit if (has_limit and limit) else chars / rec_high
+    if ratio > 2: pts = 50  # 兩倍以上單項即紅
+    elif ratio > 1.3: pts = 20
+    elif ratio > 1: pts = 10
+    elif not has_limit and chars < rec_low * 0.8: pts = 5
+    else: pts = 0
+    if pts: breakdown.append((f"字數（{'限制' if has_limit else '建議上限'}的 {ratio:.1f} 倍）" if ratio > 1 else "字數偏低", pts))
+    # 重複詞（與模板常共現，打折計）
+    heavy = max(repeats.values(), default=0)
+    pts = 15 if heavy >= 10 else 10 if heavy >= 6 else 5 if heavy >= 4 else 0
+    if pts: breakdown.append((f"重複詞（最高 {heavy} 次）", pts))
+    # 具體訊號（綜整心得不查）
+    if doc_type != "diverse-summary":
+        pts = 15 if density_per_k == 0 else 10 if density_per_k < 3 else 0
+        if pts: breakdown.append((f"具體訊號少（每千字 {density_per_k} 個）", pts))
+    # 證據對照（有盤點才計）
+    if evidence and evidence[1] > 0:
+        coverage = evidence[0] / evidence[1]
+        pts = 20 if coverage < 0.5 else 10 if coverage < 1 else 0
+        if pts: breakdown.append((f"證據對照覆蓋率 {evidence[0]}/{evidence[1]}", pts))
+    total = sum(p for _, p in breakdown)
+    band = "紅" if total >= 50 else "黃" if total >= 25 else "綠"
+    return band, total, breakdown
+
+
 def main():
     ap = argparse.ArgumentParser(description="AI 備審檢查工具")
     ap.add_argument("file", help="要檢查的文字檔 (.txt/.md)")
@@ -126,6 +170,10 @@ def main():
     for s, c in templates.most_common():
         print(f"  「{s}」{c} 次")
     print(f"\n具體訊號：{sig} 個，每千字 {per_k} 個" + ("（綜整心得不查此項）" if args.type == "diverse-summary" else ""))
+    band, total, breakdown = risk_assessment(chars, args.limit, repeats, templates, per_k,
+                                             has_limit=not args.no_limit, rec_low=rec_low,
+                                             rec_high=rec_high, doc_type=args.type)
+    print(f"\n灌水風險：{band}（{total} 分）" + ("；" + "、".join(f"{k} +{v}" for k, v in breakdown) if breakdown else ""))
     print("\n判讀：")
     for n in verdict(chars, args.limit, repeats, templates, per_k, has_limit=not args.no_limit, rec_low=rec_low, rec_high=rec_high, check_signals=args.type != "diverse-summary"):
         print(f"  - {n}")
