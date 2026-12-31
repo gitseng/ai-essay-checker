@@ -4,6 +4,12 @@ All notable changes to this project are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/);
 versions follow semantic versioning.
 
+## [0.6.3] - 2026-12-31
+
+### Fixed
+- A literal newline inside a regex broke the whole page script, so every
+  button (including load-sample) did nothing. Fixed and syntax-checked.
+
 ## [0.6.2] - 2026-12-29
 
 ### Fixed

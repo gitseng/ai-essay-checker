@@ -317,8 +317,7 @@ function addEvRow(claim) {
 $("ev-add").addEventListener("click", () => addEvRow(""));
 function extractClaims(text) {
   const seen = new Set(), out = [];
-  for (const sent of text.split(/[。
-]/)) {
+  for (const sent of text.split(/[。\n]/)) {
     const t = sent.trim();
     if (t.length < 8 || t.length > 60) continue;
     if (!/(實習|經歷|活動|參與|主導|負責|競賽|專題|志工|社團|營隊|參訪)/.test(t)) continue;

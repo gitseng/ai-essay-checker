@@ -200,6 +200,13 @@ that absence: a sentence that survives a name swap contains no decision
 this student made. The tool flags the surface; whether the writing has
 spirit and depth remains human judgment, and the tool does not score it.
 
+**Usage order up front.** The page states the sequence before any input:
+paste and choose type/limit, run the check, then evidence mapping —
+explicitly skippable, and skipped means not scored. A step that only
+appears after another action, without being announced first, reads as
+missing; optional steps must say so where they are introduced, not where
+they happen.
+
 **Risk weighting.** The weighted output is padding risk, not a quality
 score, and every point is itemized so the student can see why. Template
 density (per 1,000 characters) weighs most, length ratio next (over twice
