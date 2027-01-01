@@ -4,6 +4,12 @@ All notable changes to this project are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/);
 versions follow semantic versioning.
 
+## [0.7.3] - 2027-01-01
+
+### Fixed
+- Claim extraction also excludes future-plan sentences (before enrollment
+  I will..., goals, after graduation): plans need no evidence either.
+
 ## [0.7.2] - 2027-01-01
 
 ### Fixed

@@ -337,6 +337,8 @@ function extractClaims(text) {
     if (t.length < 8 || t.length > 60) continue;
     // 只抓事實主張（得獎、時數、職務）；反思判斷句不用證據
     if (/(體會|領悟|明白|真諦|重要性|感受到|理解到)/.test(t)) continue;
+    // 未來計畫不用證據
+    if (/(我將|期望|計畫|目標|入學前|未來|畢業後|期許|希望能|打算)/.test(t)) continue;
     if (!/(第一名|金獎|銀獎|銅獎|佳作|滿級分|小時|實習|見習|主導|負責|擔任|發表|競賽|科展|檢定|證照|助教|社長|隊長)/.test(t)) continue;
     const claim = t.slice(0, 24);
     if (!seen.has(claim)) { seen.add(claim); out.push(claim); }
