@@ -92,6 +92,28 @@ def verdict(chars, limit, repeats, templates, density_per_k, has_limit=True, rec
         notes.append("綜整心得負責綜整與指向證據，不查具體訊號——確認每段經歷在多元表現附件裡都有對應的照片、證書或證明")
     return notes
 
+# 主張敘述的證據性判斷：證書上寫什麼就寫什麼，獎項等級不能自己升級。
+SUPERLATIVES = ["冠軍", "第一名", "全國第一", "最佳", "最優秀"]
+AWARD_LEVELS = ["金獎", "銀獎", "銅獎", "一等獎", "二等獎", "三等獎", "優等", "佳作", "入圍", "決賽", "複賽", "初賽"]
+
+def claim_sufficiency(claim, description):
+    """回傳 (是否足夠, 原因列表)。description 是使用者敘述證據內容。"""
+    reasons = []
+    desc = (description or "").strip()
+    if len(desc) < 8:
+        reasons.append("敘述太簡略：寫出證據上實際的名稱、等級與年份，例「2025 全國生物奧林匹亞決賽金獎」")
+        return False, reasons
+    for word in SUPERLATIVES:
+        if word in claim and word not in desc:
+            level = next((lv for lv in AWARD_LEVELS if lv in desc), None)
+            if level:
+                reasons.append(f"主張寫「{word}」但證據是「{level}」：{level}不等於{word}，照證書原文寫清楚")
+            else:
+                reasons.append(f"主張寫「{word}」但敘述沒寫名次或等級：照證書原文寫清楚")
+    if not any(ch.isdigit() for ch in desc):
+        reasons.append("敘述沒有年份或數字：補上年份、名次或人數，例「2025 年、全國 300 人參賽」")
+    return not reasons, reasons
+
 def evidence_coverage(rows):
     """證據對照清單：rows 為 (主張, 證據類型, 是否附上) 列表。
 

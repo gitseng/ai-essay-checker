@@ -4,6 +4,15 @@ All notable changes to this project are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/);
 versions follow semantic versioning.
 
+## [0.7.0] - 2027-01-01
+
+### Added
+- Evidence rows now take a user description of what the evidence actually
+  says, and sufficiency is judged: vague descriptions, missing year or
+  numbers, and upgraded award wording are flagged — a gold medal is not
+  a championship, write the certificate's exact wording. Insufficient
+  descriptions do not count as supported in coverage or risk.
+
 ## [0.6.3] - 2026-12-31
 
 ### Fixed

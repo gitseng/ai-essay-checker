@@ -96,7 +96,7 @@
     <ul id="verdict"></ul>
 
     <h2>證據對照（第三步，可略過）</h2>
-    <p class="hint">下面是從你的文字裡抓出的主張候選，改成你自己的說法，再選對應證據、勾已附上。勾選會即時更新上面的灌水風險。證據在附件裡，工具看不到附件，也不用上傳。</p>
+    <p class="hint">下面是從你的文字裡抓出的主張候選。每一列填三件事：主張、證據敘述（證書或照片上實際寫什麼）、是否已附上。敘述要寫清楚名稱、等級與年份——例：主張寫「生物奧林匹亞金獎」，敘述寫「2025 全國生物奧林匹亞決賽金獎」；金獎不等於冠軍，證書寫金獎就不能寫冠軍。勾選會即時更新上面的灌水風險。證據在附件裡，工具看不到附件，也不用上傳。</p>
     <div id="ev-rows"></div>
     <div class="row"><button class="ghost" id="ev-add" type="button">＋ 加一列主張</button>
     <button class="ghost" id="ev-skip" type="button">略過證據對照</button></div>
@@ -223,14 +223,11 @@ function analyze(scroll = true) {
     pts = density === 0 ? 15 : density < 3 ? 10 : 0;
     if (pts) breakdown.push(["具體訊號少（每千字 " + density + " 個）", pts]);
   }
-  const evRows = window._evSkipped ? [] : [...document.querySelectorAll(".ev-row")].map(r => ({
-    claim: r.querySelector(".ev-claim").value.trim(),
-    attached: r.querySelector(".ev-attached").checked
-  })).filter(r => r.claim);
+  const evRows = window._evSkipped ? [] : [...document.querySelectorAll(".ev-row")].map(evRowData).filter(r => r.claim);
   if (evRows.length) {
-    const cov = evRows.filter(r => r.attached).length / evRows.length;
+    const cov = evRows.filter(r => r.attached && r.sufficient).length / evRows.length;
     pts = cov < 0.5 ? 20 : cov < 1 ? 10 : 0;
-    if (pts) breakdown.push(["證據對照覆蓋率 " + evRows.filter(r => r.attached).length + "/" + evRows.length, pts]);
+    if (pts) breakdown.push(["證據對照覆蓋率 " + evRows.filter(r => r.attached && r.sufficient).length + "/" + evRows.length, pts]);
   }
   const riskTotal = breakdown.reduce((a, [,v]) => a + v, 0);
   const band = riskTotal >= 50 ? "紅" : riskTotal >= 25 ? "黃" : "綠";
@@ -282,7 +279,7 @@ function analyze(scroll = true) {
     repeats: Object.fromEntries(repeats),
     risk_band: band, risk_score: riskTotal,
     breakdown: breakdown.map(([k, v]) => ({ item: k, points: v })),
-    evidence: evRows.length ? { supported: evRows.filter(r => r.attached).length, total: evRows.length } : null,
+    evidence: evRows.length ? { supported: evRows.filter(r => r.attached && r.sufficient).length, total: evRows.length } : null,
     text: $("export-text").checked ? text : undefined
   };
   $("ev-placeholder").style.display = "none";
@@ -311,6 +308,8 @@ function addEvRow(claim) {
     '<input type="text" class="ev-claim" placeholder="例：主導英語話劇" value="' + esc(claim || "") + '" style="padding:9px 10px;border:1px solid var(--line);border-radius:8px;font:inherit"></div>' +
     '<div class="field"><label>對應證據</label><select class="ev-type" style="padding:9px 10px;border:1px solid var(--line);border-radius:8px;font:inherit">' +
     EV_TYPES.map(t => '<option>' + t + '</option>').join("") + '</select></div>' +
+    '<div class="field" style="flex:1;min-width:180px"><label>證據敘述（證書原文）</label>' +
+    '<input type="text" class="ev-desc" placeholder="例：2025 全國生物奧林匹亞決賽金獎" style="padding:9px 10px;border:1px solid var(--line);border-radius:8px;font:inherit"></div>' +
     '<div class="field"><label>已附上</label><input type="checkbox" class="ev-attached" style="width:20px;height:20px"></div>';
   $("ev-rows").appendChild(row);
 }
@@ -327,19 +326,41 @@ function extractClaims(text) {
   }
   return out;
 }
+const SUPERLATIVES = ["冠軍","第一名","全國第一","最佳","最優秀"];
+const AWARD_LEVELS = ["金獎","銀獎","銅獎","一等獎","二等獎","三等獎","優等","佳作","入圍","決賽","複賽","初賽"];
+function claimSufficiency(claim, desc) {
+  desc = (desc || "").trim();
+  const reasons = [];
+  if (desc.length < 8) return [false, ["敘述太簡略：寫出證據上實際的名稱、等級與年份，例「2025 全國生物奧林匹亞決賽金獎」"]];
+  for (const w of SUPERLATIVES) {
+    if (claim.includes(w) && !desc.includes(w)) {
+      const lv = AWARD_LEVELS.find(l => desc.includes(l));
+      reasons.push(lv ? "主張寫「" + w + "」但證據是「" + lv + "」：" + lv + "不等於" + w + "，照證書原文寫清楚"
+                      : "主張寫「" + w + "」但敘述沒寫名次或等級：照證書原文寫清楚");
+    }
+  }
+  if (!/[0-9]/.test(desc)) reasons.push("敘述沒有年份或數字：補上年份、名次或人數，例「2025 年、全國 300 人參賽」");
+  return [!reasons.length, reasons];
+}
+function evRowData(r) {
+  const claim = r.querySelector(".ev-claim").value.trim();
+  const desc = r.querySelector(".ev-desc").value.trim();
+  const [sufficient, reasons] = desc ? claimSufficiency(claim, desc) : [true, []];
+  return { claim, desc, type: r.querySelector(".ev-type").value,
+           attached: r.querySelector(".ev-attached").checked, sufficient, reasons };
+}
 function updateEvResult() {
   if (window._evSkipped) { $("ev-result").innerHTML = "<li>已略過證據對照，不計分。想盤點就按「我要盤點證據對照」。</li>"; return; }
-  const rows = [...document.querySelectorAll(".ev-row")].map(r => ({
-    claim: r.querySelector(".ev-claim").value.trim(),
-    type: r.querySelector(".ev-type").value,
-    attached: r.querySelector(".ev-attached").checked
-  })).filter(r => r.claim);
+  const rows = [...document.querySelectorAll(".ev-row")].map(evRowData).filter(r => r.claim);
   const out = $("ev-result");
   if (!rows.length) { out.innerHTML = "<li>列出主張後，這裡會算證據覆蓋率，並計入灌水風險。</li>"; return; }
-  const supported = rows.filter(r => r.attached);
-  const unsupported = rows.filter(r => !r.attached);
-  let html = "<li>證據對照：" + supported.length + " / " + rows.length + " 個主張有附件證據支撐</li>";
-  unsupported.forEach(r => { html += "<li>「" + esc(r.claim) + "」還沒有附上" + esc(r.type) + "</li>"; });
+  const supported = rows.filter(r => r.attached && r.sufficient);
+  const unsupported = rows.filter(r => !(r.attached && r.sufficient));
+  let html = "<li>證據對照：" + supported.length + " / " + rows.length + " 個主張有足夠證據支撐</li>";
+  unsupported.forEach(r => {
+    if (!r.attached) html += "<li>「" + esc(r.claim) + "」還沒有附上" + esc(r.type) + "</li>";
+    r.reasons.forEach(reason => { html += "<li>「" + esc(r.claim) + "」：" + esc(reason) + "</li>"; });
+  });
   if (!unsupported.length) html += "<li>每個主張都有證據對應。</li>";
   out.innerHTML = html;
 }
@@ -349,7 +370,7 @@ $("ev-skip").addEventListener("click", () => {
   if ($("result").style.display === "block") analyze(false);
 });
 document.addEventListener("change", e => {
-  if (e.target.classList && (e.target.classList.contains("ev-attached") || e.target.classList.contains("ev-type"))) {
+  if (e.target.classList && (e.target.classList.contains("ev-attached") || e.target.classList.contains("ev-type") || e.target.classList.contains("ev-desc") || e.target.classList.contains("ev-claim"))) {
     window._evSkipped = false;
     $("ev-skip").textContent = "略過證據對照";
     if ($("result").style.display === "block") analyze(false);

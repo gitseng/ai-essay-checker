@@ -104,3 +104,18 @@ class RiskAssessmentTest(unittest.TestCase):
         filled = checker.risk_assessment(1100, 1000, {}, Counter(), 24, has_limit=False, evidence=(1, 4))
         self.assertEqual(base[1], 0)
         self.assertEqual(filled[1], 20)
+
+
+class ClaimSufficiencyTest(unittest.TestCase):
+    def test_gold_medal_is_not_champion(self):
+        ok, reasons = checker.claim_sufficiency("生物奧林匹亞冠軍", "2025 全國生物奧林匹亞決賽金獎")
+        self.assertFalse(ok)
+        self.assertIn("金獎不等於冠軍", reasons[0])
+
+    def test_exact_award_wording_passes(self):
+        ok, _ = checker.claim_sufficiency("生物奧林匹亞金獎", "2025 全國生物奧林匹亞決賽金獎，全國 300 人參賽")
+        self.assertTrue(ok)
+
+    def test_vague_description_insufficient(self):
+        ok, _ = checker.claim_sufficiency("參加競賽得獎", "得獎")
+        self.assertFalse(ok)

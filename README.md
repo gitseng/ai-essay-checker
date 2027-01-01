@@ -213,7 +213,10 @@ density (per 1,000 characters) weighs most, length ratio next (over twice
 the limit is red on its own), repeated words are discounted because they
 co-occur with templates, concrete signals weigh least as a proxy, and
 evidence-mapping coverage counts only when the student fills the
-checklist — unfilled is "not inventoried", not zero. The summary essay
+checklist with descriptions that match the claim — award wording cannot
+be upgraded (a gold medal is not a championship; write the certificate's
+exact name, level, and year), and vague descriptions do not count as
+supported; unfilled is "not inventoried", not zero. The summary essay
 weights templates heavier (a template sentence in 800 characters is
 proportionally worse) and signals not at all. Bands: green (text layer
 can ship), yellow (check the highlights), red (back to source material).
