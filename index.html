@@ -113,7 +113,7 @@
 
     <div class="row">
       <button class="ghost" id="export" type="button">匯出這次檢查結果（JSON）</button>
-      <label style="font-weight:400"><input type="checkbox" id="export-text"> 連同原文一起匯出（預設不含，保護隱私）</label>
+      <label style="font-weight:400"><input type="checkbox" id="export-text"> 連同原文一起匯出（未勾選則因隱私考量，不放入學習歷程原文）</label>
     </div>
     <p class="hint">參與測試的人把匯出的檔案傳給作者即可，不經過任何伺服器。</p>
 
@@ -318,12 +318,29 @@ function addEvRow(claim) {
     '<input type="text" class="ev-claim" placeholder="例：主導英語話劇" value="' + esc(claim || "") + '" style="padding:9px 10px;border:1px solid var(--line);border-radius:8px;font:inherit"></div>' +
     '<div class="field"><label>對應證據</label><select class="ev-type" style="padding:9px 10px;border:1px solid var(--line);border-radius:8px;font:inherit">' +
     EV_TYPES.map(([v,label]) => '<option value="' + v + '">' + label + '</option>').join("") + '</select></div>' +
-    '<div class="field" style="flex:1;min-width:180px"><label>證據敘述（證書原文）</label>' +
+    '<div class="field" style="flex:1;min-width:180px"><label class="ev-desc-label">證據敘述（證書原文）</label>' +
     '<input type="text" class="ev-desc" placeholder="例：2025 全國生物奧林匹亞決賽金獎" style="padding:9px 10px;border:1px solid var(--line);border-radius:8px;font:inherit"></div>' +
     '<div class="field"><label>已附上</label><input type="checkbox" class="ev-attached" style="width:20px;height:20px"></div>';
   $("ev-rows").appendChild(row);
 }
 $("ev-add").addEventListener("click", () => addEvRow(""));
+const DESC_HINTS = {
+  "證書": ["證據敘述（證書原文）", "例：2025 全國生物奧林匹亞決賽金獎"],
+  "工作照": ["證據敘述（照片說明）", "例：2025 解剖實驗操作，生物研究社"],
+  "合照": ["證據敘述（照片說明）", "例：2025 社團成果發表與團隊合影"],
+  "第三方證明": ["證據敘述（證明內容）", "例：動物醫院見習 164 小時證明"],
+  "作品/報告": ["證據敘述（作品名稱）", "例：2025 左手香小論文，全文 12 頁"],
+  "成績單": ["證據敘述（科目與成績）", "例：高二生物學期成績 92 分"],
+  "其他": ["證據敘述", "寫出證據上實際的名稱與年份"]
+};
+document.addEventListener("change", e => {
+  if (e.target.classList && e.target.classList.contains("ev-type")) {
+    const row = e.target.closest(".ev-row");
+    const [label, placeholder] = DESC_HINTS[e.target.value] || DESC_HINTS["其他"];
+    row.querySelector(".ev-desc-label").textContent = label;
+    row.querySelector(".ev-desc").placeholder = placeholder;
+  }
+});
 $("ev-confirm").addEventListener("click", () => {
   analyze(false);
   const r = window._lastResult;
@@ -339,18 +356,27 @@ $("ev-confirm").addEventListener("click", () => {
   box.scrollIntoView({ behavior: "smooth", block: "center" });
 });
 function extractClaims(text) {
+  const FACT = /(第一名|金獎|銀獎|銅獎|佳作|滿級分|小時|實習|見習|主導|負責|擔任|發表|競賽|科展|檢定|證照|助教|社長|隊長)/;
   const seen = new Set(), out = [];
   for (const sent of text.split(/[。\n]/)) {
-    const t = sent.trim();
-    if (t.length < 8 || t.length > 60) continue;
-    // 只抓事實主張（得獎、時數、職務）；反思判斷句不用證據
-    if (/(體會|領悟|明白|真諦|重要性|感受到|理解到)/.test(t)) continue;
-    // 未來計畫不用證據
-    if (/(我將|期望|計畫|目標|入學前|未來|畢業後|期許|希望能|打算)/.test(t)) continue;
-    if (!/(第一名|金獎|銀獎|銅獎|佳作|滿級分|小時|實習|見習|主導|負責|擔任|發表|競賽|科展|檢定|證照|助教|社長|隊長)/.test(t)) continue;
-    const claim = t.slice(0, 24);
-    if (!seen.has(claim)) { seen.add(claim); out.push(claim); }
-    if (out.length >= 5) break;
+    // 先切子句，混合句只排除反思/未來那半
+    for (const clause of sent.split(/[，,；;]/)) {
+      const t = clause.trim();
+      if (t.length < 6) continue;
+      if (/(體會|領悟|明白|真諦|重要性|感受到|理解到)/.test(t)) continue;
+      if (/(我將|期望|計畫|目標|入學前|未來|畢業後|期許|希望能|打算)/.test(t)) continue;
+      if (/(沒有獲得|沒拿到|未獲|未能|沒有拿到|未通過)/.test(t)) continue;
+      if (/(如果|假如|只要|每個人都有機會|需要長期|需要.*累積)/.test(t)) continue;
+      if (/(老師說|學姊|學長|同學獲得|他獲得|她獲得)/.test(t) && !/(我們|我)/.test(t.replace(/學姊|學長/g, ""))) continue;
+      if (/(規定|必須|必修課程)/.test(t) && !/(我|我們)/.test(t)) continue;
+      const m = t.match(FACT);
+      if (!m) continue;
+      // 主張以關鍵詞為中心截取
+      const idx = t.indexOf(m[0]);
+      const claim = t.slice(Math.max(0, idx - 14), idx + 14);
+      if (!seen.has(claim)) { seen.add(claim); out.push(claim); }
+      if (out.length >= 5) return out;
+    }
   }
   return out;
 }

@@ -4,6 +4,19 @@ All notable changes to this project are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/);
 versions follow semantic versioning.
 
+## [0.7.5] - 2027-01-01
+
+### Fixed
+- Evidence description label and example follow the selected type:
+  certificate wording only for certificates, photo captions for work
+  and group photos, and so on.
+- Export opt-in wording states plainly that unchecked means the original
+  learning-portfolio text is left out for privacy.
+- Claim extraction splits clauses first, so fact-plus-reflection and
+  future-plus-past sentences keep their factual half; negation,
+  hypothetical, quoted, other-person, and institutional sentences are
+  excluded (team claims kept); claims are centered on the keyword.
+
 ## [0.7.4] - 2027-01-01
 
 ### Fixed
