@@ -43,13 +43,13 @@
 <main>
   <h1>AI 備審檢查工具</h1>
   <p class="sub">檢查整份審查資料的文字：自傳、學習歷程自述、多元表現綜整心得等。字數、重複詞、模板反思句型、具體訊號，含證據對照盤點。</p>
-  <p class="privacy">全部在你的瀏覽器裡計算，文字不會上傳到任何伺服器。</p>
+  <p class="privacy">全部在你的瀏覽器裡計算，文字不會上傳到任何伺服器。因為不想收集個人資料，本工具不開放檔案上傳功能——附件清單請誠實描述自己的內容，工具查的是對照關係，不看檔案。</p>
 
   <section class="card">
     <h2 style="margin-top:0">使用順序</h2>
     <p class="hint">① 先盤點學習歷程檔案和多元表現附件（可略過，略過不計分，但文字檢查不保證證據存在）→ ② 貼上自述或綜整文字，選文件類型，按開始檢查 → ③ 主張對照附件。自傳是獨立文件，沒有附件，略過①③直接貼文字。</p>
     <h3>第一步：附件清單盤點（自己填，不上傳檔案）</h3>
-    <p class="hint">把學習歷程成果和多元表現附件逐項列出來：名稱、放哪一類、頁數或張數、有沒有說明或心得。工具查四件事：主張有沒有對應附件、附件在文字裡有沒有被提到、每一項有沒有說明、同一項是不是重複放在兩類。</p>
+    <p class="hint">把學習歷程成果和多元表現附件逐項列出來：名稱、放哪一類、頁數或張數、有沒有說明或心得。送審上限：課程學習成果至多 3 件、多元表現至多 10 件，多了審查者看不到。工具查：件數有沒有超上限、主張有沒有對應附件、附件在文字裡有沒有被提到、每一項有沒有說明、同一項是不是重複放在兩類。</p>
     <div id="att-rows"></div>
     <div class="row"><button class="ghost" id="att-add" type="button">＋ 加一項附件</button></div>
     <ul id="att-result"></ul>
@@ -372,6 +372,10 @@ function updateAttResult(text) {
   const out = $("att-result");
   if (!rows.length) { out.innerHTML = "<li>未盤點附件，不計分；但文字檢查只查灌水，不保證證據存在。</li>"; return; }
   let html = "<li>附件共 " + rows.length + " 項</li>";
+  const courseN = rows.filter(r => r.cat === "課程學習成果").length;
+  const diverseN = rows.filter(r => r.cat === "多元表現").length;
+  if (courseN > 3) html += "<li>課程學習成果 " + courseN + " 件，超過送審上限 3 件：多出來的 " + (courseN - 3) + " 件審查者看不到，先挑最強的 3 件</li>";
+  if (diverseN > 10) html += "<li>多元表現 " + diverseN + " 件，超過送審上限 10 件：多出來的 " + (diverseN - 10) + " 件審查者看不到，先挑最強的 10 件</li>";
   const names = {};
   rows.forEach(r => {
     if (names[r.name] && names[r.name] !== r.cat) html += "<li>「" + esc(r.name) + "」同時放在" + esc(names[r.name]) + "和" + esc(r.cat) + "：同一項證據不要重複放，選最對的一類</li>";

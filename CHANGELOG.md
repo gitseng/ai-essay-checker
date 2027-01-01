@@ -4,6 +4,14 @@ All notable changes to this project are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/);
 versions follow semantic versioning.
 
+## [0.7.8] - 2027-01-01
+
+### Added
+- Privacy note up front: no file upload because personal data is not
+  collected; describe attachments honestly, the tool checks mapping only.
+- Attachment count limits: course outcomes over 3 and diverse
+  performance over 10 are flagged, since reviewers never see the excess.
+
 ## [0.7.7] - 2027-01-01
 
 ### Fixed
