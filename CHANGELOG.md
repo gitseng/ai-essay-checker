@@ -4,6 +4,13 @@ All notable changes to this project are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/);
 versions follow semantic versioning.
 
+## [0.7.1] - 2027-01-01
+
+### Fixed
+- Evidence mapping now ends with a confirm button and a final summary
+  (band, breakdown, evidence coverage, next step) in place, instead of
+  live-updating a risk score that is off-screen with no next step.
+
 ## [0.7.0] - 2027-01-01
 
 ### Added

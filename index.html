@@ -101,6 +101,8 @@
     <div class="row"><button class="ghost" id="ev-add" type="button">＋ 加一列主張</button>
     <button class="ghost" id="ev-skip" type="button">略過證據對照</button></div>
     <ul id="ev-result"></ul>
+    <div class="row"><button class="primary" id="ev-confirm" type="button">確認證據對照，看最終結果</button></div>
+    <div id="final-summary" style="display:none;margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:8px"></div>
 
     <h2>重複詞</h2>
     <div class="chips" id="repeats"></div>
@@ -314,6 +316,20 @@ function addEvRow(claim) {
   $("ev-rows").appendChild(row);
 }
 $("ev-add").addEventListener("click", () => addEvRow(""));
+$("ev-confirm").addEventListener("click", () => {
+  analyze(false);
+  const r = window._lastResult;
+  const box = $("final-summary");
+  const next = r.risk_band === "紅" ? "下一步：先處理明細第一項，改完重新貼上檢查。"
+    : r.risk_band === "黃" ? "下一步：檢查標黃處，改完重新貼上檢查。"
+    : "下一步：文字層可以交，附件證據照清單附上即可。";
+  box.innerHTML = "<strong>最終結果：" + esc($("risk-band").textContent) + "</strong><br>" +
+    (r.breakdown.length ? r.breakdown.map(b => esc(b.item) + " +" + b.points).join("、") + "<br>" : "") +
+    (r.evidence ? "證據對照 " + r.evidence.supported + " / " + r.evidence.total + " 個主張有足夠證據支撐<br>" : "證據對照已略過，未計分<br>") +
+    esc(next);
+  box.style.display = "block";
+  box.scrollIntoView({ behavior: "smooth", block: "center" });
+});
 function extractClaims(text) {
   const seen = new Set(), out = [];
   for (const sent of text.split(/[。\n]/)) {
