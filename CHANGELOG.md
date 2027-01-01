@@ -4,6 +4,15 @@ All notable changes to this project are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/);
 versions follow semantic versioning.
 
+## [0.7.6] - 2027-01-01
+
+### Changed
+- Design-judgment and runtime flowcharts redrawn for the current
+  architecture: evidence layer, weighted risk bands with dominant-cause
+  actions, usage order, skippable evidence mapping, claim extraction
+  exclusions, sufficiency judging, confirm/final summary, privacy export,
+  and the test-case validation loop.
+
 ## [0.7.5] - 2027-01-01
 
 ### Fixed

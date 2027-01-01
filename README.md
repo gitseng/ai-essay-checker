@@ -58,49 +58,60 @@ flowchart TD
     Conservative --> Ruleable{判斷能規則化？}
     Ruleable -->|否：精神與深度| Human[留給人工判斷，不打分]
     Ruleable -->|是| Rules[定義檢查規則與門檻<br/>重複 ≥6 · 模板 ≥5 · 具體訊號 &lt;3]
-    Rules --> LLM{用 LLM 打分？}
+    Rules --> EvidenceLayer{證據密度在哪一層？}
+    EvidenceLayer -->|附件：照片 / 證書 / 證明| Mapping[文字層查具體訊號<br/>整份資料查主張—證據對照]
+    Mapping --> Weight[灌水風險權重<br/>綠黃紅 + 明細，不是品質分數]
+    Weight --> Cause[紅燈動作跟著主因<br/>太 AI / 字數 / 證據不足]
+    Cause --> LLM{用 LLM 打分？}
     LLM -->|否：黑箱無法反駁| RuleBased[規則式檢查 + 原文標黃]
     RuleBased --> Upload{文字上傳伺服器？}
     Upload -->|否：備審是個人資料| Local[瀏覽器本機運算<br/>網頁版 + CLI 共用同一套規則]
-    Local --> Build[架構與功能設計（作者）<br/>實作 AI 協作]
-    Build --> Validate[作者驗證：灌水 / 真人寫法 / 超字數]
+    Local --> UX[使用順序寫在最上面<br/>可略過步驟標明，略過不計分]
+    UX --> Build[架構與功能設計（作者）<br/>實作 AI 協作]
+    Build --> Validate[作者驗證 + 測試案例集<br/>一致率 / 混淆矩陣 / 誤判漏抓]
     Validate --> OK{判讀符合標準？}
     OK -->|否| Rules
     OK -->|是| Next{學生下一步？}
-    Next -->|只刪模板句| Evasion[只是降低 AI 感<br/>導回補證據]
-    Evasion --> Evidence
-    Next -->|補證據| Evidence[回原始素材補證據<br/>場景 · 數據 · 案例，重新檢查]
-    Evidence --> Publish[/發佈：GitHub + Pages/]
+    Next -->|只刪模板句| Evasion[只是降低 AI 感<br/>導回原始素材]
+    Evasion --> Rewrite
+    Next -->|回素材重寫| Rewrite[用自己的判斷和具體經歷重寫<br/>證據照證書原文寫，不升級]
+    Rewrite --> Publish[/發佈：GitHub + Pages<br/>推版前先告知修改內容/]
 ```
 
 How a check runs:
 
 ```mermaid
 flowchart TD
-    Start([開始]) --> Input[/輸入文字，選文件類型/]
-    Input --> Empty{文字為空？}
-    Empty -->|是：提示貼上| Input
+    Start([開始]) --> Step1[/第一步：貼文字，選文件類型與字數限制/]
+    Step1 --> Empty{文字為空？}
+    Empty -->|是：提示貼上| Step1
     Empty -->|否| HasLimit{有簡章字數限制？}
     HasLimit -->|是| ByLimit[照簡章限制判讀]
     HasLimit -->|否| ByRange[照該文件類型建議字數判讀<br/>沒有限制不代表無限寫]
-    ByLimit --> Calc[計算四項指標<br/>字數 · 重複詞 · 模板句型 · 具體訊號]
+    ByLimit --> Calc[第二步：計算指標<br/>字數 · 重複詞 · 模板密度 · 具體訊號]
     ByRange --> Calc
-    Calc --> D1{字數超標？}
-    D1 -->|是| W1[字數警告]
-    D1 -->|否| D2{重複詞 ≥ 6？}
-    W1 --> D2
-    D2 -->|是| W2[重複警告]
-    D2 -->|否| D3{模板句型 ≥ 5？}
-    W2 --> D3
-    D3 -->|是| W3[模板警告：回素材補證據再重寫]
-    D3 -->|否| D4{具體訊號 &lt; 3？<br/>綜整心得跳過}
-    W3 --> D4
-    D4 -->|是| W4[證據警告]
-    D4 -->|否| Merge[彙整判讀]
-    W4 --> Merge
-    Merge --> Output[/輸出判讀 + 原文標黃/]
-    Output --> Again{修改後重查？}
-    Again -->|是| Input
+    Calc --> Risk[加權灌水風險：綠 / 黃 / 紅<br/>每一分列明細]
+    Risk --> Cause{最大扣分項？}
+    Cause -->|模板| TooAI[紅：太 AI，回素材用自己的判斷重寫]
+    Cause -->|字數| TooLong[紅：字數先砍到限制內]
+    Cause -->|證據| NoEvidence[紅：主張缺附件證據]
+    TooAI --> Step3
+    TooLong --> Step3
+    NoEvidence --> Step3
+    Cause -->|無| Step3{第三步：證據對照<br/>可略過？}
+    Step3 -->|略過| Final
+    Step3 -->|盤點| Claims[抓事實主張<br/>反思句 / 未來計畫 / 否定 / 他人成就排除]
+    Claims --> Describe[填證據敘述 + 類型 + 已附上<br/>類型照內容選：證書 / 工作照 / 合照]
+    Describe --> Sufficient{敘述證據性足夠？<br/>金獎不等於冠軍}
+    Sufficient -->|否| FixWording[照證書原文改寫主張]
+    FixWording --> Describe
+    Sufficient -->|是| Confirm[按確認，看最終結果]
+    Confirm --> Final[/最終結果：級別 + 明細 + 證據覆蓋率 + 下一步/]
+    Final --> Export{匯出 JSON？}
+    Export -->|未勾選原文| MetricsOnly[只匯出指標，原文因隱私不放入]
+    Export -->|否| Again{修改後重查？}
+    MetricsOnly --> Again
+    Again -->|是| Step1
     Again -->|否| End([結束])
 ```
 
