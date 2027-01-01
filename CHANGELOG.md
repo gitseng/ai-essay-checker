@@ -4,6 +4,13 @@ All notable changes to this project are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/);
 versions follow semantic versioning.
 
+## [0.7.2] - 2027-01-01
+
+### Fixed
+- Claim extraction only lists factual claims (awards, hours, roles).
+  Reflection sentences such as "I deeply realized the meaning of
+  teaching and learning together" need no evidence and are excluded.
+
 ## [0.7.1] - 2027-01-01
 
 ### Fixed
