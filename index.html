@@ -46,7 +46,17 @@
   <p class="privacy">全部在你的瀏覽器裡計算，文字不會上傳到任何伺服器。</p>
 
   <section class="card">
-    <label for="text">貼上要檢查的文字</label>
+    <h2 style="margin-top:0">使用順序</h2>
+    <p class="hint">① 先盤點學習歷程檔案和多元表現附件（可略過，略過不計分，但文字檢查不保證證據存在）→ ② 貼上自述或綜整文字，選文件類型，按開始檢查 → ③ 主張對照附件。自傳是獨立文件，沒有附件，略過①③直接貼文字。</p>
+    <h3>第一步：附件清單盤點（自己填，不上傳檔案）</h3>
+    <p class="hint">把學習歷程成果和多元表現附件逐項列出來：名稱、放哪一類、頁數或張數、有沒有說明或心得。工具查四件事：主張有沒有對應附件、附件在文字裡有沒有被提到、每一項有沒有說明、同一項是不是重複放在兩類。</p>
+    <div id="att-rows"></div>
+    <div class="row"><button class="ghost" id="att-add" type="button">＋ 加一項附件</button></div>
+    <ul id="att-result"></ul>
+  </section>
+
+  <section class="card">
+    <label for="text">第二步：貼上要檢查的文字</label>
     <textarea id="text" placeholder="把自傳或備審文字貼在這裡…"></textarea>
     <div class="row">
       <div class="field">
@@ -77,7 +87,7 @@
 
   <section class="card" id="ev-placeholder">
     <h2 style="margin-top:0">證據對照</h2>
-    <p class="hint">第三步（可略過）：按「開始檢查」後，這裡會出現從你的文字抓出的主張，逐項對照附件證據（照片、證書、證明）並計入灌水風險；略過不計分，只顯示未盤點。</p>
+    <p class="hint">第三步（可略過）：主張對照附件。學習歷程自述對照學習歷程成果附件，多元表現綜整心得對照多元表現附件——這兩種文件才需要證據對照。自傳是獨立文件，不做證據對照。按「開始檢查」後，這裡會出現從你的文字抓出的主張，逐項對照附件並計入灌水風險；略過不計分。</p>
   </section>
 
   <section class="card" id="result">
@@ -95,14 +105,16 @@
     <h2>判讀</h2>
     <ul id="verdict"></ul>
 
+    <div id="ev-section">
     <h2>證據對照（第三步，可略過）</h2>
-    <p class="hint">下面是從你的文字裡抓出的事實主張候選（得獎、時數、職務這類；反思判斷句像「深刻體會到教學相長」不用證據，不會列進來）。每一列填三件事：主張、證據敘述（證書或照片上實際寫什麼）、是否已附上。敘述要寫清楚名稱、等級與年份——例：主張寫「生物奧林匹亞金獎」，敘述寫「2025 全國生物奧林匹亞決賽金獎」；金獎不等於冠軍，證書寫金獎就不能寫冠軍。勾選會即時更新上面的灌水風險。證據類型照內容選，不照檔案形式選：獎狀拍成照片，選「證書」不要選照片；照片分工作照（操作、實習現場）和合照（與團隊合影）。證據在附件裡，工具看不到附件，也不用上傳。</p>
+    <p class="hint">下面是從你的文字裡抓出的事實主張候選（得獎、時數、職務這類；反思判斷句像「深刻體會到教學相長」不用證據，不會列進來）。每一列填三件事：主張、證據敘述（證書或照片上實際寫什麼）、是否已附上。敘述要寫清楚名稱、等級與年份——例：主張寫「生物奧林匹亞金獎」，敘述寫「2025 全國生物奧林匹亞決賽金獎」；金獎不等於冠軍，證書寫金獎就不能寫冠軍。勾選會即時更新上面的灌水風險。證據類型照內容選，不照檔案形式選：獎狀拍成照片，選「證書」不要選照片；照片分工作照（操作、實習現場）和合照（與團隊合影）。學習歷程和多元表現的證據本來就用附件呈現，所以每一列也要選附件位置：多元表現附件、課程學習成果附件、其他有利審查資料。工具看不到附件，也不用上傳。</p>
     <div id="ev-rows"></div>
     <div class="row"><button class="ghost" id="ev-add" type="button">＋ 加一列主張</button>
     <button class="ghost" id="ev-skip" type="button">略過證據對照</button></div>
     <ul id="ev-result"></ul>
     <div class="row"><button class="primary" id="ev-confirm" type="button">確認證據對照，看最終結果</button></div>
     <div id="final-summary" style="display:none;margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:8px"></div>
+    </div>
 
     <h2>重複詞</h2>
     <div class="chips" id="repeats"></div>
@@ -263,6 +275,9 @@ function analyze(scroll = true) {
   html += esc(text.slice(pos));
   $("preview").innerHTML = html;
 
+  const evApplicable = ["self-statement","diverse-summary"].includes($("doctype").value);
+  $("ev-section").style.display = evApplicable ? "" : "none";
+  if (!evApplicable) window._evSkipped = true;
   if (window._evSource !== text) {
     window._evSource = text;
     window._evSkipped = true;
@@ -270,8 +285,10 @@ function analyze(scroll = true) {
     $("ev-rows").innerHTML = "";
     const claims = extractClaims(text);
     (claims.length ? claims : ["", "", ""]).forEach(c => addEvRow(c));
+
   }
   updateEvResult();
+  updateAttResult(text);
   window._lastResult = {
     exported_at: new Date().toISOString(),
     doc_type: $("doctype").value, has_limit: hasLimit, limit: hasLimit ? limit : null,
@@ -310,6 +327,11 @@ const EV_TYPES = [
   ["成績單", "成績單"],
   ["其他", "其他"]
 ];
+function attachOptions() {
+  const dt = $("doctype").value;
+  if (dt === "diverse-summary") return ["多元表現附件","尚未放入附件"];
+  return ["課程學習成果附件","多元表現附件","其他有利審查資料","尚未放入附件"];
+}
 function addEvRow(claim) {
   const row = document.createElement("div");
   row.className = "row ev-row";
@@ -320,10 +342,47 @@ function addEvRow(claim) {
     EV_TYPES.map(([v,label]) => '<option value="' + v + '">' + label + '</option>').join("") + '</select></div>' +
     '<div class="field" style="flex:1;min-width:180px"><label class="ev-desc-label">證據敘述（證書原文）</label>' +
     '<input type="text" class="ev-desc" placeholder="例：2025 全國生物奧林匹亞決賽金獎" style="padding:9px 10px;border:1px solid var(--line);border-radius:8px;font:inherit"></div>' +
+    '<div class="field"><label>附件位置</label><select class="ev-attach" style="padding:9px 10px;border:1px solid var(--line);border-radius:8px;font:inherit">' +
+    attachOptions().map(t => '<option>' + t + '</option>').join("") + '</select></div>' +
     '<div class="field"><label>已附上</label><input type="checkbox" class="ev-attached" style="width:20px;height:20px"></div>';
   $("ev-rows").appendChild(row);
 }
 $("ev-add").addEventListener("click", () => addEvRow(""));
+function addAttRow() {
+  const div = document.createElement("div");
+  div.className = "row att-row";
+  div.innerHTML =
+    '<div class="field" style="flex:2;min-width:160px"><label>附件名稱</label>' +
+    '<input type="text" class="att-name" placeholder="例：左手香科展報告" style="padding:9px 10px;border:1px solid var(--line);border-radius:8px;font:inherit"></div>' +
+    '<div class="field"><label>類別</label><select class="att-cat" style="padding:9px 10px;border:1px solid var(--line);border-radius:8px;font:inherit">' +
+    ["課程學習成果","多元表現","其他有利審查資料"].map(t => '<option>' + t + '</option>').join("") + '</select></div>' +
+    '<div class="field"><label>頁數/張數</label><input type="number" class="att-pages" min="0" style="width:80px;padding:9px 10px;border:1px solid var(--line);border-radius:8px;font:inherit"></div>' +
+    '<div class="field"><label>有說明/心得</label><input type="checkbox" class="att-note" style="width:20px;height:20px"></div>';
+  $("att-rows").appendChild(div);
+}
+$("att-add").addEventListener("click", addAttRow);
+addAttRow(); addAttRow(); addAttRow();
+function updateAttResult(text) {
+  const rows = [...document.querySelectorAll(".att-row")].map(r => ({
+    name: r.querySelector(".att-name").value.trim(),
+    cat: r.querySelector(".att-cat").value,
+    pages: parseInt(r.querySelector(".att-pages").value, 10) || 0,
+    note: r.querySelector(".att-note").checked
+  })).filter(r => r.name);
+  const out = $("att-result");
+  if (!rows.length) { out.innerHTML = "<li>未盤點附件，不計分；但文字檢查只查灌水，不保證證據存在。</li>"; return; }
+  let html = "<li>附件共 " + rows.length + " 項</li>";
+  const names = {};
+  rows.forEach(r => {
+    if (names[r.name] && names[r.name] !== r.cat) html += "<li>「" + esc(r.name) + "」同時放在" + esc(names[r.name]) + "和" + esc(r.cat) + "：同一項證據不要重複放，選最對的一類</li>";
+    names[r.name] = r.cat;
+    const key = r.name.replace(/(報告|證明|證書|照片|附件|成果)$/, "");
+    if (key.length >= 2 && !text.includes(key)) html += "<li>「" + esc(r.name) + "」在文字裡沒被提到：放了沒人看的附件，或在自述裡補一句指向它</li>";
+    if (!r.note) html += "<li>「" + esc(r.name) + "」沒有說明或心得：只有照片證書堆著，審查者看不出你學到什麼</li>";
+    if (!r.pages) html += "<li>「" + esc(r.name) + "」沒填頁數或張數</li>";
+  });
+  out.innerHTML = html;
+}
 const DESC_HINTS = {
   "證書": ["證據敘述（證書原文）", "例：2025 全國生物奧林匹亞決賽金獎"],
   "工作照": ["證據敘述（照片說明）", "例：2025 解剖實驗操作，生物研究社"],
@@ -371,11 +430,13 @@ function extractClaims(text) {
       if (/(規定|必須|必修課程)/.test(t) && !/(我|我們)/.test(t)) continue;
       const m = t.match(FACT);
       if (!m) continue;
+      const strong = /(第一名|金獎|銀獎|銅獎|佳作|滿級分|小時|擔任|助教|社長|隊長|發表)/.test(t);
+      if (!strong && /(見習|實習)/.test(t) && !/[0-9]/.test(t)) continue;
       // 主張以關鍵詞為中心截取
       const idx = t.indexOf(m[0]);
       const claim = t.slice(Math.max(0, idx - 14), idx + 14);
       if (!seen.has(claim)) { seen.add(claim); out.push(claim); }
-      if (out.length >= 5) return out;
+      if (out.length >= 8) return out;
     }
   }
   return out;
@@ -401,6 +462,7 @@ function evRowData(r) {
   const desc = r.querySelector(".ev-desc").value.trim();
   const [sufficient, reasons] = desc ? claimSufficiency(claim, desc) : [true, []];
   return { claim, desc, type: r.querySelector(".ev-type").value,
+           attach: r.querySelector(".ev-attach") ? r.querySelector(".ev-attach").value : "",
            attached: r.querySelector(".ev-attached").checked, sufficient, reasons };
 }
 function updateEvResult() {
@@ -412,7 +474,7 @@ function updateEvResult() {
   const unsupported = rows.filter(r => !(r.attached && r.sufficient));
   let html = "<li>證據對照：" + supported.length + " / " + rows.length + " 個主張有足夠證據支撐</li>";
   unsupported.forEach(r => {
-    if (!r.attached) html += "<li>「" + esc(r.claim) + "」還沒有附上" + esc(r.type) + "</li>";
+    if (!r.attached) html += "<li>「" + esc(r.claim) + "」還沒有附上" + esc(r.type) + (r.attach && r.attach !== "尚未放入附件" ? "（預定放：" + esc(r.attach) + "）" : "，也還沒決定放哪個附件") + "</li>";
     r.reasons.forEach(reason => { html += "<li>「" + esc(r.claim) + "」：" + esc(reason) + "</li>"; });
   });
   if (!unsupported.length) html += "<li>每個主張都有證據對應。</li>";
@@ -424,7 +486,7 @@ $("ev-skip").addEventListener("click", () => {
   if ($("result").style.display === "block") analyze(false);
 });
 document.addEventListener("change", e => {
-  if (e.target.classList && (e.target.classList.contains("ev-attached") || e.target.classList.contains("ev-type") || e.target.classList.contains("ev-desc") || e.target.classList.contains("ev-claim"))) {
+  if (e.target.classList && (e.target.classList.contains("ev-attached") || e.target.classList.contains("ev-type") || e.target.classList.contains("ev-desc") || e.target.classList.contains("ev-claim") || e.target.classList.contains("att-name") || e.target.classList.contains("att-note") || e.target.classList.contains("att-cat") || e.target.classList.contains("att-pages"))) {
     window._evSkipped = false;
     $("ev-skip").textContent = "略過證據對照";
     if ($("result").style.display === "block") analyze(false);

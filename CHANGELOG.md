@@ -4,6 +4,27 @@ All notable changes to this project are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/);
 versions follow semantic versioning.
 
+## [0.7.7] - 2027-01-01
+
+### Fixed
+- Claim picking restored to usefulness: up to 8 claims, bare internship
+  mentions without specifics no longer crowd out awards, hours, and roles.
+- Evidence rows record which dossier attachment holds the evidence
+  (diverse-performance, course-outcome, other supporting material),
+  because learning-portfolio evidence is presented as attachments.
+- Usage order reordered: inventory attachments first, then paste text,
+  then claim-to-attachment mapping; skipping the inventory is allowed
+  and unscored, with the verdict stating evidence is unverified.
+- Attachment inventory: students list their learning-outcome and
+  diverse-performance attachments (name, category, pages, whether a
+  note/reflection is attached) — no file upload — and the tool checks
+  unmentioned attachments, missing notes, and duplicates across
+  categories.
+- Evidence mapping applies only where it belongs: the self-statement
+  maps to learning-outcome attachments and the diverse-performance
+  summary to diverse-performance attachments; the autobiography is a
+  standalone document and gets no evidence step.
+
 ## [0.7.6] - 2027-01-01
 
 ### Changed
