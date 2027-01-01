@@ -96,7 +96,7 @@
     <ul id="verdict"></ul>
 
     <h2>證據對照（第三步，可略過）</h2>
-    <p class="hint">下面是從你的文字裡抓出的事實主張候選（得獎、時數、職務這類；反思判斷句像「深刻體會到教學相長」不用證據，不會列進來）。每一列填三件事：主張、證據敘述（證書或照片上實際寫什麼）、是否已附上。敘述要寫清楚名稱、等級與年份——例：主張寫「生物奧林匹亞金獎」，敘述寫「2025 全國生物奧林匹亞決賽金獎」；金獎不等於冠軍，證書寫金獎就不能寫冠軍。勾選會即時更新上面的灌水風險。證據在附件裡，工具看不到附件，也不用上傳。</p>
+    <p class="hint">下面是從你的文字裡抓出的事實主張候選（得獎、時數、職務這類；反思判斷句像「深刻體會到教學相長」不用證據，不會列進來）。每一列填三件事：主張、證據敘述（證書或照片上實際寫什麼）、是否已附上。敘述要寫清楚名稱、等級與年份——例：主張寫「生物奧林匹亞金獎」，敘述寫「2025 全國生物奧林匹亞決賽金獎」；金獎不等於冠軍，證書寫金獎就不能寫冠軍。勾選會即時更新上面的灌水風險。證據類型照內容選，不照檔案形式選：獎狀拍成照片，選「證書」不要選照片；照片分工作照（操作、實習現場）和合照（與團隊合影）。證據在附件裡，工具看不到附件，也不用上傳。</p>
     <div id="ev-rows"></div>
     <div class="row"><button class="ghost" id="ev-add" type="button">＋ 加一列主張</button>
     <button class="ghost" id="ev-skip" type="button">略過證據對照</button></div>
@@ -301,7 +301,15 @@ document.querySelectorAll('input[name="haslimit"]').forEach(r =>
       document.querySelector('input[name="haslimit"]:checked').value === "yes" ? "" : "none";
   }));
 
-const EV_TYPES = ["照片", "證書", "第三方證明", "作品/報告", "成績單", "其他"];
+const EV_TYPES = [
+  ["證書", "證書（獎狀、證書的照片也選這個）"],
+  ["工作照", "工作照（操作、實習、實驗現場）"],
+  ["合照", "合照（與團隊、活動的合影）"],
+  ["第三方證明", "第三方證明（時數證明、推薦函）"],
+  ["作品/報告", "作品/報告"],
+  ["成績單", "成績單"],
+  ["其他", "其他"]
+];
 function addEvRow(claim) {
   const row = document.createElement("div");
   row.className = "row ev-row";
@@ -309,7 +317,7 @@ function addEvRow(claim) {
     '<div class="field" style="flex:1;min-width:180px"><label>主張</label>' +
     '<input type="text" class="ev-claim" placeholder="例：主導英語話劇" value="' + esc(claim || "") + '" style="padding:9px 10px;border:1px solid var(--line);border-radius:8px;font:inherit"></div>' +
     '<div class="field"><label>對應證據</label><select class="ev-type" style="padding:9px 10px;border:1px solid var(--line);border-radius:8px;font:inherit">' +
-    EV_TYPES.map(t => '<option>' + t + '</option>').join("") + '</select></div>' +
+    EV_TYPES.map(([v,label]) => '<option value="' + v + '">' + label + '</option>').join("") + '</select></div>' +
     '<div class="field" style="flex:1;min-width:180px"><label>證據敘述（證書原文）</label>' +
     '<input type="text" class="ev-desc" placeholder="例：2025 全國生物奧林匹亞決賽金獎" style="padding:9px 10px;border:1px solid var(--line);border-radius:8px;font:inherit"></div>' +
     '<div class="field"><label>已附上</label><input type="checkbox" class="ev-attached" style="width:20px;height:20px"></div>';

@@ -4,6 +4,13 @@ All notable changes to this project are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/);
 versions follow semantic versioning.
 
+## [0.7.4] - 2027-01-01
+
+### Fixed
+- Evidence type is chosen by content, not file form: certificate photos
+  select certificate; photos split into work photos and group photos,
+  each option labeled with what belongs there.
+
 ## [0.7.3] - 2027-01-01
 
 ### Fixed
