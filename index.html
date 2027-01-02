@@ -46,18 +46,7 @@
   <p class="privacy">全部在你的瀏覽器裡計算，文字不會上傳到任何伺服器。因為不想收集個人資料，本工具不開放檔案上傳功能——附件清單請誠實描述自己的內容，工具查的是對照關係，不看檔案。</p>
 
   <section class="card">
-    <h2 style="margin-top:0">使用順序</h2>
-    <p class="hint">① 先盤點學習歷程檔案和多元表現附件（可略過，略過不計分，但文字檢查不保證證據存在）→ ② 貼上自述或綜整文字，選文件類型，按開始檢查 → ③ 主張對照附件。自傳是獨立文件，沒有附件，略過①③直接貼文字。</p>
-    <h3>第一步：附件清單盤點（自己填，不上傳檔案）</h3>
-    <p class="hint">把學習歷程成果和多元表現附件逐項列出來：名稱、放哪一類、頁數或張數、有沒有說明或心得。送審上限：課程學習成果至多 3 件、多元表現至多 10 件，多了審查者看不到。工具查：件數有沒有超上限、主張有沒有對應附件、附件在文字裡有沒有被提到、每一項有沒有說明、同一項是不是重複放在兩類。</p>
-    <div id="att-rows"></div>
-    <div class="row"><button class="ghost" id="att-add" type="button">＋ 加一項附件</button></div>
-    <ul id="att-result"></ul>
-  </section>
-
-  <section class="card">
-    <label for="text">第二步：貼上要檢查的文字</label>
-    <textarea id="text" placeholder="把自傳或備審文字貼在這裡…"></textarea>
+    <h2 style="margin-top:0">先選文件類型</h2>
     <div class="row">
       <div class="field">
         <label for="doctype">文件類型</label>
@@ -68,6 +57,25 @@
           <option value="other">其他備審文件</option>
         </select>
       </div>
+    </div>
+    <p class="hint" id="usage-order"></p>
+  </section>
+
+  <section class="card" id="att-card">
+    <details id="att-details">
+    <summary style="font-weight:700;cursor:pointer">第一步：盤點附件（可略過，略過不計分）</summary>
+    <h3>第一步：附件清單盤點（自己填，不上傳檔案）</h3>
+    <p class="hint">逐項列出附件：名稱、類別、頁數、有沒有說明。送審上限課程成果 3 件、多元 10 件，超過審查者看不到。</p>
+    <div id="att-rows"></div>
+    <div class="row"><button class="ghost" id="att-add" type="button">＋ 加一項附件</button></div>
+    <ul id="att-result"></ul>
+    </details>
+  </section>
+
+  <section class="card">
+    <label for="text">第二步：貼上要檢查的文字</label>
+    <textarea id="text" placeholder="把自傳或備審文字貼在這裡…"></textarea>
+    <div class="row">
       <div class="field">
         <label>簡章字數限制</label>
         <div>
@@ -82,12 +90,12 @@
       <button class="primary" id="run" type="button">開始檢查</button>
       <button class="ghost" id="sample" type="button">載入範例（AI 灌水版）</button>
     </div>
-    <p class="hint">經驗標準：自傳建議 1,000–1,200 字；多元表現綜整心得一般大學至多 800 字；學習歷程自述無統一規定，依校系要求。簡章沒有限制也不代表可以無限寫。圖不算字數；證據（照片、證書、證明）在附件裡，工具看不到附件，檢查結果裡會一起盤點主張與證據的對應。</p>
+    <p class="hint">沒有限制也不代表可以無限寫，圖不算字數。</p>
   </section>
 
   <section class="card" id="ev-placeholder">
     <h2 style="margin-top:0">證據對照</h2>
-    <p class="hint">第三步（可略過）：主張對照附件。學習歷程自述對照學習歷程成果附件，多元表現綜整心得對照多元表現附件——這兩種文件才需要證據對照。自傳是獨立文件，不做證據對照。按「開始檢查」後，這裡會出現從你的文字抓出的主張，逐項對照附件並計入灌水風險；略過不計分。</p>
+    <p class="hint">第三步（可略過）：開始檢查後，這裡出現主張對照附件，略過不計分。</p>
   </section>
 
   <section class="card" id="result">
@@ -306,7 +314,18 @@ function analyze(scroll = true) {
   if (scroll) $("result").scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
+function applyPath() {
+  const dt = $("doctype").value;
+  const ev = ["self-statement","diverse-summary"].includes(dt);
+  $("att-card").style.display = ev ? "" : "none";
+  $("ev-placeholder").style.display = ev ? "" : "none";
+  $("usage-order").textContent = ev
+    ? "順序：① 盤點附件（可略過）→ ② 貼文字開始檢查 → ③ 主張對照附件"
+    : "自傳是獨立文件，沒有附件：直接貼文字開始檢查。";
+}
+applyPath();
 $("doctype").addEventListener("change", () => {
+  applyPath();
   const preset = DOC_TYPES[$("doctype").value];
   document.querySelector('input[name="haslimit"][value="' + (preset.hasLimit ? "yes" : "no") + '"]').checked = true;
   $("limit").value = preset.limit;

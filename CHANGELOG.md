@@ -4,6 +4,13 @@ All notable changes to this project are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/);
 versions follow semantic versioning.
 
+## [0.7.9] - 2027-01-02
+
+### Changed
+- Document type comes first and routes the page: autobiography shows
+  only the text check; self-statement and diverse summary show the
+  inventory (collapsed, skippable) and claim mapping. Hints shortened.
+
 ## [0.7.8] - 2027-01-01
 
 ### Added
